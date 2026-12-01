@@ -1,6 +1,6 @@
 # choose which problem by uncommenting the desired import
-import test_a as problem
-#import test_b as problem
+#import test_a as problem
+import test_b as problem
 #import test_c as problem
 
 # !!! you can switch the mode of this file to run the plotting feature !!!

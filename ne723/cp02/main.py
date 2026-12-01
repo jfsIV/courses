@@ -1,8 +1,8 @@
 # choose problem by uncommenting the desired import
-from input_files import test_a as problem
+#from input_files import test_a as problem
 #from input_files import test_b as problem
 #from input_files import test_c as problem
-#from input_files import test_d1 as problem
+from input_files import test_d1 as problem
 #from input_files import test_d2 as problem
 
 
