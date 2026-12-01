@@ -231,7 +231,7 @@ def fv_loqd_solver(problem, mesh_dict, quad_dict, E_avg, E_edge, C_L, C_R):
     if problem.right_bc == "vacuum":
         phi_in_neg = 0.0
         J_in_neg   = 0.0
-    elif problem.right_bc == "incident":
+    if problem.right_bc == "incident":
         psi_R_in   = problem.right_incident_flux
         phi_in_neg = np.sum(psi_R_in * w[neg_mask])
         J_in_neg   = np.sum(mu[neg_mask] * psi_R_in * w[neg_mask])
@@ -256,11 +256,10 @@ def fv_loqd_solver(problem, mesh_dict, quad_dict, E_avg, E_edge, C_L, C_R):
 
     # left BC
     denom_L = E_edge[0] - 0.5 * tau[0] * C_L
-    ### THIS WAS THE DIFFERENCE THAT MADE ALL MY PLOTS WRONG FOR CP2
+    ### ONE OF THE ISSUES IN MY SUBMITTED CP02 CODE
     a_banded[1, 0] = (2.0 * E_avg[0] / denom_adjacent[0]) - (C_L * E_avg[0] / denom_L) + sigma_a[0] * dx[0]
     #a_banded[...] = (2.0 * E_avg[0] / denom_adjacent[0]) + (C_L * E_avg[0] / denom_L) + sigma_a[0] * dx[0]
-    f[0] = q[0] * dx[0] - (E_edge[0] * (J_in_pos - C_L * phi_in_pos)) / denom_L
-    #f[...]q[0] * dx[0] + (E_edge[0] * (J_in_pos - C_L * phi_in_pos)) / denom_L
+    f[0] = q[0] * dx[0] + (E_edge[0] * (J_in_pos - C_L * phi_in_pos)) / denom_L
 
     # right BC
     denom_R = E_edge[-1] + 0.5 * tau[-1] * C_R

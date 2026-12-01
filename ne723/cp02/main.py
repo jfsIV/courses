@@ -1,14 +1,14 @@
 # choose problem by uncommenting the desired import
-#from input_files import test_a as problem
+from input_files import test_a as problem
 #from input_files import test_b as problem
 #from input_files import test_c as problem
-from input_files import test_d1 as problem
+#from input_files import test_d1 as problem
 #from input_files import test_d2 as problem
 
 
 # !!! you can switch the mode of this file to run the plotting feature !!!
-#execution_mode = "calc"
-execution_mode = "plot"
+execution_mode = "calc"
+#execution_mode = "plot"
 
 # CALCULATION MODE (calc)
 #  - calc mode is the default mode
