@@ -1,0 +1,880 @@
+\documentclass{article}
+
+% packages
+%% font, back-end
+\usepackage[english]{babel} % more, non-english characters
+\usepackage{csquotes} % back-end quotation forming
+\usepackage[T1]{fontenc} % back-end for non-english characters
+\usepackage{graphicx} % advanced graphics support
+
+%% formatting
+\usepackage{comment} % adds the comment environment
+\usepackage[letterpaper,top=2.54cm,bottom=2.54cm,left=2.54cm,right=2.54cm,marginparwidth=1.75cm]{geometry} % page dimensions
+\usepackage[colorlinks=true, allcolors=blue]{hyperref} % makes hyper-links
+\usepackage{ragged2e} % text alignment
+\usepackage{setspace} % linespacing
+\usepackage{tocloft} % toc section dots
+\setcounter{tocdepth}{3} % 1 : sections; 2 : sections and subsections
+\doublespacing
+
+%% math, symbols
+\usepackage{amsmath} % math formulas
+\usepackage{amssymb} % math symbols
+\usepackage{array} % arrays inside math mode
+\usepackage{gensymb} % more symbols
+\usepackage{cancel} % used for strikethrough
+
+\usepackage{listings} % code blocks
+\usepackage{xcolor}
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{blue}\bfseries,
+    commentstyle=\color{gray}\itshape,
+    stringstyle=\color{teal},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    stepnumber=1,
+    numbersep=8pt,
+    frame=single,
+    breaklines=true,
+    breakatwhitespace=false,
+    showstringspaces=false,
+    tabsize=4
+}
+
+
+%% figures, tables
+\usepackage{booktabs} % better tables
+\usepackage{longtable} % make tables that span multiple pages
+\usepackage{multirow} % multi-columns and rows for tables
+\usepackage{subfig} % allows for subfigures
+\usepackage{enumitem} % enumerate with abc
+\usepackage{pdfpages} % cures cancer
+
+%% algorithm flowcharts
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning}
+\usepackage[ruled,vlined,linesnumbered]{algorithm2e} % algorithm flowcharts
+\SetKwInput{KwFile}{File}
+
+%% custom commands 
+%\renewcommand*{\thesubsection}{\thesection.\alph{subsection}}
+\newcommand{\ith}{$i^{\text{th}}$}
+\newcommand{\rh}{$\mathcal{R}_h$}
+
+\newcommand{\code}[1]{%
+  \tikz[baseline=(char.base)]{%
+    \node[shape=rectangle, rounded corners=2pt, fill=gray!14, inner xsep=3pt, inner ysep=1.5pt, font=\ttfamily\small] (char) {#1};%
+  }%
+}
+
+\newcommand{\resultsdir}{../results}
+
+\newenvironment{testcasesection}[1]{%
+  \begingroup
+  \graphicspath{{\resultsdir/#1/plots/}}%
+}{%
+  \endgroup
+}
+
+%%%%% document :D
+\begin{document}
+\begin{titlepage}
+\centering
+
+\vspace*{0.5em}
+
+% course block
+\rule{0.95\textwidth}{0.05em} \\[-1.5em]
+\rule{\textwidth}{0.1em} \\[2.65em]
+
+\begin{center}
+    {\Huge \textbf{\textsc{NE 723}}} \\[1.2em]
+    {\huge \textbf{\textsc{Neutron Transport Theory}}} \\[1.5em]
+\end{center}
+
+\rule{\textwidth}{0.1em} \\[-1.55em]
+\rule{0.95\textwidth}{0.05em}
+% end course block
+
+\vspace*{-1.3em}
+
+% department tag
+\begin{center}
+    {\textit{North Carolina State University}} \\[-0.4em]
+    {\textit{Department of Nuclear Engineering}}
+\end{center}
+% end department tag
+
+\vspace*{7.5em}
+
+% assignment block
+{\Huge \textsc{Final Computer Project}} \\[-1em]
+\rule{0.75\textwidth}{0.075em} \\
+{\large {\textit{Multi-Group, k-Eigenvalue Problems in 1D Slab Geometry}}}
+% end assignment block
+
+\vspace*{6.5em}
+
+% author block
+\large \centerline{{\bf Author}}
+\large \centerline{Joseph F. Specht IV}
+\normalsize \centerline{jfspecht}
+% end author block
+
+\vspace{3.5em}
+
+% professor block
+\large \centerline{{\bf Professor}}
+\large \centerline{Dmitriy Y. Anistratov}
+% end professor block
+
+\vfill
+\large \centerline{December 1, 2026}
+\pagenumbering{arabic}
+\end{titlepage}
+
+\tableofcontents
+
+\clearpage
+\section{Computer Project 2 Correction}
+In the previous computer project, I had incorrect plots for every test case.
+I determined what the bug in my code was and will briefly explain it here.
+
+In the low-order, finite-volume equations I incorrectly formulated the left boundary condition.
+When solving the low-order Quasi-diffusion equations, I formulated the balance equation as:
+\begin{equation}
+    \mathbf{A} \vec{\phi} = \vec{f}
+\end{equation}
+
+For the left boundary condition, I incorrectly substituted the left-edge current expression and obtained:
+\begin{equation}
+    a_{1,1} = \dfrac{2 E_{1}}{\Sigma_{t,1} \Delta x_{1} + \Sigma_{t,2} \Delta x_2} +
+    \dfrac{C_L E_{1}}{E_{1/2} - \frac{1}{2} \Sigma_{t,1} \Delta x_1 C_L} \, +
+    \left( \Sigma_{t,1} - \Sigma_{s,1} \right) \Delta x_1
+\end{equation}
+
+When I should have had a negative sign in front of the left-boundary term:
+\begin{equation}
+    a_{1,1} = \dfrac{2 E_{1}}{\Sigma_{t,1} \Delta x_{1} + \Sigma_{t,2} \Delta x_2} -
+    \dfrac{C_L E_{1}}{E_{1/2} - \frac{1}{2} \Sigma_{t,1} \Delta x_1 C_L} \, +
+    \left( \Sigma_{t,1} - \Sigma_{s,1} \right) \Delta x_1
+\end{equation}
+
+
+\clearpage
+\section{Algorithm Flowcharts}
+\subsection{Master Program Execution}
+\label{subsec:master-program-execution}
+\begin{algorithm}[!h]
+\caption{Master Program Execution (Multilevel QD $k$-Eigenvalue Solver)}
+\label{alg:master-workflow-cp3}
+
+\SetAlgoLined
+\vspace{0.25em}
+
+\KwFile{\code{main.py}}
+\vspace{1em}
+\KwIn{
+\begin{enumerate}[label=\arabic*., nosep]
+    \item Optional test case selector \code{--test} (\code{a}, \code{b}, \code{c}; defaults to all test cases) from \code{input\_files}
+    \item Optional execution mode flag \code{--mode} (\code{calc}, \code{plot}; defaults to running both \code{calc} and \code{plot})
+\end{enumerate}
+}
+\KwOut{
+\begin{enumerate}[label=\arabic*., nosep]
+    \item In \code{calc} mode: saved solution arrays (\code{.npz}), eigenvalues/iteration history, normalized group/total fluxes and currents, QD/boundary factors, log file, and 8-sig-fig summary tables
+    \item In \code{plot} mode: required CP3 figures (plotted with no markers) in \code{results/<problem\_name>/plots/}
+\end{enumerate}
+}
+\vspace{1em}
+
+Parse optional CLI arguments \code{--test} and \code{--mode} (defaulting to all test cases and both modes)\;
+\ForEach{selected test case}{
+    Select corresponding \code{problem} module and set \code{results\_dir}\;
+    \ForEach{selected execution mode}{
+        \If{\code{mode == "calc"}}{
+            Clear existing files in \code{results\_dir} if present, create directory, and initialize log file\;
+            Log problem setup, material/cross-section data, and convergence tolerances\;
+            Discretize 1D spatial mesh and generate quadrature set\;
+            Run \code{solvers.ml\_mg\_qd\_solver()} to solve multi-group $k$-eigenvalue problem\;
+            Normalize fundamental-mode scalar flux so $\frac{1}{\mathcal{H}}\sum_{g=1}^{G}\sum_{i=1}^{N}\phi_{g,i}\Delta x_i = 1$\;
+            Export solution arrays, iteration metrics, and formatted tables to \code{results\_dir}\;
+        }
+        \If{\code{mode == "plot"}}{
+            Verify \code{results\_dir} exists and load saved results from \code{results\_dir}\;
+            Generate and save required figures without markers in \code{results\_dir/plots/}\;
+        }
+    }
+}
+\Return{}
+\end{algorithm}
+
+
+\clearpage
+\subsection{Multi-level Quasi-Diffusion Method}
+\label{subsec:multi-level-qd-method}
+
+\begin{algorithm}[!h]
+\caption{Multi-Level, Multi-Group QD Method for the $k$-Eigenvalue Transport Problem}
+\label{alg:multi-level-multi-group-qd}
+\SetAlgoLined
+\vspace{0.25em}
+\KwFile{\code{solvers.ml\_mg\_qd\_solver()}}
+\vspace{1em}
+\KwIn{
+\begin{enumerate}[label=\arabic*., nosep]
+    \item Spatial mesh and multi-group material arrays ($\Sigma_{t,g}$, $\Sigma_{a,g}$, $\Sigma_{f,g}$, $\nu_{f,g}$, scattering matrices, fission spectrum $\chi_g$)
+    \item Gauss--Legendre quadrature set and boundary conditions
+    \item Outer tolerances: $\epsilon_k = 10^{-5}$, $\epsilon_{\phi,1} = 10^{-5}$, $\epsilon_{\phi,2} = 10^{-15}$
+    \item Inner tolerances: $\tilde{\epsilon}_k = 10^{-6}$, $\tilde{\epsilon}_{\phi,1} = 10^{-6}$, $\tilde{\epsilon}_{\phi,2} = 10^{-15}$
+\end{enumerate}
+}
+\KwOut{
+\begin{enumerate}[label=\arabic*., nosep]
+    \item Converged multiplication factor $k$ and group scalar fluxes $\phi_g$ and currents $J_g$
+    \item Converged total scalar flux vector $\boldsymbol{\phi} = \{\phi_i\}_{i=1}^{N}$ (from one-group FV LOQD) and total current $J$
+    \item High-order angular fluxes $\psi_g^{(s-1/2)}$, QD factors, and boundary factors
+    \item Outer/inner iteration history: $s$, $M_s$, $\|\boldsymbol{\phi}^{(s)} - \boldsymbol{\phi}^{(s-1)}\|_\infty$, $k^{(s)}$
+\end{enumerate}
+}
+\vspace{1em}
+Initialize outer iteration index ($s=0$)\;
+Set initial guesses: $k^{(0)}=1$, total scalar flux $\boldsymbol{\phi}^{(0)}=\vec{1}$, group/LLD fluxes$=\vec{1}$, QD factors$=1/3$, and boundary factors $C_L=-1/2$, $C_R=1/2$, normalized so $\frac{1}{\mathcal{H}}\sum_{g=1}^{G}\sum_{i=1}^{N}\phi_{g,i}^{(0)}\Delta x_i = 1$\;
+Set \code{outer\_converged=False}\;
+\While{\code{not outer\_converged}}{
+    \code{s = s + 1}\;
+    Run \code{angular\_mesh\_sweep\_mg()} to obtain high-order angular fluxes $\psi_g^{(s-1/2)}$\;
+    Run \code{compute\_qd\_boundary\_factors()} for: $E_g^{(s-1/2)}$, $C_{L,g}^{(s-1/2)}$, $C_{R,g}^{(s-1/2)}$\;
+    Run \code{fv\_loqd\_solver(mode="multi-group")} to obtain $\phi_g^{(s)}$ and $J_g^{(s)}$\;
+    Run \code{compute\_one\_group\_quantities()} to compute homogenized one-group cross sections and QD/boundary factors ($\overline{\Sigma}_a^{(s)}$, $\overline{\Sigma}_f^{(s)}$, $\overline{\nu}_f^{(s)}$, $\overline{E}^{(s-1/2)}$, $\overline{C}_L^{(s-1/2)}$, $\overline{C}_R^{(s-1/2)}$)\;
+    Reset inner iteration index ($\ell=0$) and set \code{inner\_converged=False}\;
+    Initialize inner iterates: $k^{(s,0)} = k^{(s-1)}$ and $\boldsymbol{\phi}^{(s,0)} = \sum_{g=1}^G \phi_g^{(s)}$\;
+    \While{\code{not inner\_converged}}{
+        \code{$\ell$ = $\ell$ + 1}\;
+        Run \code{fv\_loqd\_solver(mode="one-group")} to update $\boldsymbol{\phi}^{(s,\ell)}$, $J^{(s,\ell)}$, and $k^{(s,\ell)}$\;
+        \If{\code{$||\boldsymbol{\phi}^{(s,\ell)} - \boldsymbol{\phi}^{(s,\ell-1)}||_{\infty} \le \tilde{\epsilon}_{\phi,1}||\boldsymbol{\phi}^{(s,\ell)}||_{\infty} + \tilde{\epsilon}_{\phi,2} \wedge |k^{(s,\ell)} - k^{(s,\ell-1)}| \le \tilde{\epsilon}_{k}k^{(s)}$}}{
+            \code{inner\_converged=True}\;
+            Record inner iteration count $M_s = \ell$\;
+        }
+    }
+    Set $\boldsymbol{\phi}^{(s)} \leftarrow \boldsymbol{\phi}^{(s,\ell)}$, $J^{(s)} \leftarrow J^{(s,\ell)}$, and $k^{(s)} \leftarrow k^{(s,\ell)}$\;
+    Normalize group and total flux/current state so $\frac{1}{\mathcal{H}}\sum_{g=1}^{G}\sum_{i=1}^{N}\phi_{g,i}^{(s)}\Delta x_i = 1$\;
+    Prolongate LLD scalar fluxes $\phi_{L,g,i}^{(s)}$ and $\phi_{R,g,i}^{(s)}$ from cell-average and cell-edge group fluxes\;
+    \If{\code{$||\boldsymbol{\phi}^{(s)} - \boldsymbol{\phi}^{(s-1)}||_{\infty} \le \epsilon_{\phi,1}||\boldsymbol{\phi}^{(s)}||_{\infty} + \epsilon_{\phi,2} \wedge |k^{(s)} - k^{(s-1)}| \le \epsilon_{k}k^{(s)}$}}{
+        \code{outer\_converged=True}\;
+    }
+}
+Run \code{angular\_mesh\_sweep\_mg()} and \code{compute\_qd\_boundary\_factors()} at converged state\;
+\Return{converged $k$, fluxes/currents, angular fluxes, QD/boundary factors, and iteration history}
+\end{algorithm}
+
+
+\clearpage
+\subsection{Angular Mesh Sweep}
+\label{subsec:angular-mesh-sweep}
+
+\begin{algorithm}[!ht]
+\caption{Multi-Group LLD Angular Mesh Sweep}
+\label{alg:mg-lld-angular-sweep}
+\SetAlgoLined
+\SetAlgoSkip{0.3em}
+\vspace{0.15em}
+\KwFile{\code{solvers.angular\_mesh\_sweep\_mg()}}
+\vspace{0.35em}
+\KwIn{
+\begin{enumerate}[label=\arabic*., nosep]
+    \item Spatial mesh and multi-group material arrays ($\Sigma_{t,g}$, scattering matrices, $\nu_{f,g}\Sigma_{f,g}$, fission spectrum $\chi_g$)
+    \item Gauss--Legendre quadrature set $\{(\mu_m, w_m)\}_{m=1}^{M}$ and boundary conditions
+    \item Current $k$, prolonged LLD scalar flux iterates $\vec{\phi}_{g,i} = (\phi_{L,g,i}, \phi_{R,g,i})^{T}$, and scalar flux iterates
+\end{enumerate}
+}
+\KwOut{
+\begin{enumerate}[label=\arabic*., nosep]
+    \item Cell-average angular flux $\psi_{m,g,i}$ for all groups, cells, and angles
+    \item Cell-edge angular flux $\psi_{m,g,i+1/2}$ for all groups, cells, and angles
+\end{enumerate}
+}
+\vspace{0.35em}
+Assemble group scattering and fission sources (scaled by $1/k$) for $g=1,\dots,G$\;
+\For{$g=1,\dots,G$}{
+    Call \code{lld\_sweep\_kernel()} for group $g$ with $\Sigma_{t,g}$, group source, and $\vec{\phi}_{g,i}$ to get $\psi_{m,g,i}$, $\psi_{m,g,i+1/2}$\;
+}
+\Return{cell-average and cell-edge angular fluxes $\psi_{m,g,i}$, $\psi_{m,g,i+1/2}$}
+\end{algorithm}
+
+\begin{algorithm}[!ht]
+\caption{Lumped Linear Discontinuous (LLD) Sweep Kernel}
+\label{alg:lld-sweep-kernel}
+\SetAlgoLined
+\SetAlgoSkip{0.3em}
+\vspace{0.15em}
+\KwFile{\code{solvers.lld\_sweep\_kernel()}}
+\vspace{0.35em}
+\KwIn{
+\begin{enumerate}[label=\arabic*., nosep]
+    \item Spatial mesh, total cross section $\Sigma_t$, and cell/edge source terms
+    \item Gauss--Legendre quadrature set $\{(\mu_m, w_m)\}_{m=1}^{M}$ and boundary conditions
+    \item Current LLD scalar flux iterate $\vec{\phi}_i = (\phi_{L,i}, \phi_{R,i})^{T}$ and scaling parameter (e.g., $1/k$)
+\end{enumerate}
+}
+\KwOut{
+\begin{enumerate}[label=\arabic*., nosep]
+    \item Cell-average angular flux $\psi_{m,i}$ for all cells and angles
+    \item Cell-edge angular flux $\psi_{m,i+1/2}$ for all cells and angles
+\end{enumerate}
+}
+\vspace{0.35em}
+Assemble spatial source terms using $\vec{\phi}_i$ and the provided scaling factor\;
+\For{$m=1,\dots,M$}{
+    \If{$\mu_m > 0$}{
+        Set left boundary incoming flux $\psi_{m,1/2}$ at $x_{1/2}$\;
+        \For{$i=1,\dots,N$}{
+            Build forward operator $\mathbf{A}_{m,i}$ and source $\vec{f}_{m,i}$\;
+            Solve $\mathbf{A}_{m,i}\vec{\psi}_{m,i} = \vec{f}_{m,i}$ for $\vec{\psi}_{m,i} = (\psi_{L,m,i}, \psi_{R,m,i})^{T}$\;
+            Compute $\psi_{m,i} = \frac{1}{2}(\psi_{L,m,i} + \psi_{R,m,i})$ and upwind $\psi_{m,i+1/2} = \psi_{R,m,i}$\;
+        }
+    }
+    \If{$\mu_m < 0$}{
+        Set right boundary incoming flux $\psi_{m,N+1/2}$ at $x_{N+1/2}$\;
+        \For{$i=N,N-1,\dots,1$}{
+            Build backward operator $\mathbf{A}_{m,i}$ and source $\vec{f}_{m,i}$\;
+            Solve $\mathbf{A}_{m,i}\vec{\psi}_{m,i} = \vec{f}_{m,i}$ for $\vec{\psi}_{m,i} = (\psi_{L,m,i}, \psi_{R,m,i})^{T}$\;
+            Compute $\psi_{m,i} = \frac{1}{2}(\psi_{L,m,i} + \psi_{R,m,i})$ and upwind $\psi_{m,i-1/2} = \psi_{L,m,i}$\;
+        }
+    }
+}
+\Return{cell-average and cell-edge angular fluxes $\psi_{m,i}$, $\psi_{m,i+1/2}$}
+\end{algorithm}
+
+
+\clearpage
+\subsection{Finite-Volume Low-Order QD Solver}
+\label{subsec:fv-loqd-solver}
+
+\begin{algorithm}[!ht]
+\caption{Finite-Volume Low-Order QD Solver (Multi-Group and One-Group Modes)}
+\label{alg:fv-loqd-solver}
+
+\SetAlgoLined
+\SetAlgoSkip{0.3em}
+\vspace{0.15em}
+
+\KwFile{\code{solvers.fv\_loqd\_solver()}}
+\vspace{0.35em}
+\KwIn{
+\begin{enumerate}[label=\arabic*., nosep]
+    \item Operating mode (\code{multi-group} or \code{one-group}), spatial mesh, and boundary conditions
+    \item Group or homogenized one-group cross sections
+    \item Group or homogenized one-group QD factors ($E_i$, $E_{i+1/2}$), and boundary factors ($C_L$, $C_R$)
+    \item Group source terms (with current $k$) or previous inner/outer iterates ($\boldsymbol{\phi}^{(s,\ell-1)}$, $k^{(s,\ell-1)}$)
+\end{enumerate}
+}
+\KwOut{
+\begin{enumerate}[label=\arabic*., nosep]
+    \item Low-order cell-average scalar fluxes, cell-edge scalar fluxes, and cell-edge currents
+    \item Updated multiplication factor $k^{(s,\ell)}$ when executed in \code{one-group} mode
+\end{enumerate}
+}
+\vspace{0.35em}
+
+\If{\code{mode == "multi-group"}}{
+    \For{$g=1,\dots,G$}{
+        Assemble group scattering and fission sources (scaled by $1/k$)\;
+        Assemble interior FV balance and half-cell moment equations using group cross sections and QD factors\;
+        Apply left and right boundary conditions using $C_{L,g}$ and $C_{R,g}$\;
+        Solve for group fluxes $\phi_{g,i}^{(s)}$, $\phi_{g,i+1/2}^{(s)}$ and currents $J_{g,i+1/2}^{(s)}$\;
+    }
+    \Return{group scalar fluxes $\phi_g^{(s)}$ and currents $J_g^{(s)}$}
+}
+\If{\code{mode == "one-group"}}{
+    Assemble interior FV balance and half-cell moment equations using homogenized one-group parameters and QD factors\;
+    Apply left and right boundary conditions using $\overline{C}_L$ and $\overline{C}_R$\;
+    Solve the one-group system for total fluxes $\boldsymbol{\phi}^{(s,\ell)}$, edge fluxes, and currents $J^{(s,\ell)}$\;
+    Update $k^{(s,\ell)}$ consistently with the one-group balance and eigenvalue update\;
+    \Return{updated $\boldsymbol{\phi}^{(s,\ell)}$, $J^{(s,\ell)}$, and $k^{(s,\ell)}$}
+}
+\end{algorithm}
+
+
+\clearpage
+\subsection{Computation of Required Quantities}
+\label{subsec:computation-required-quantities}
+
+After each high-order sweep and multi-group LOQD solve, the solver computes the group-level QD and boundary factors that close the low-order equations using the angular moments from the sweep.
+
+\begin{algorithm}[!h]
+\caption{Computation of Group QD and Boundary Factors}
+\label{alg:qd-boundary-factors}
+
+\SetAlgoLined
+\SetAlgoSkip{0.15em}
+\vspace{0.1em}
+
+\KwFile{\code{solvers.compute\_qd\_boundary\_factors()}}
+\vspace{0.2em}
+\KwIn{
+\begin{enumerate}[label=\arabic*., nosep]
+    \item Gauss--Legendre quadrature set $\{(\mu_m, w_m)\}_{m=1}^{M}$ and boundary conditions
+    \item High-order cell-average angular flux $\psi_{m,g,i}$ and cell-edge angular flux $\psi_{m,g,i+1/2}$
+\end{enumerate}
+}
+\KwOut{
+\begin{enumerate}[label=\arabic*., nosep]
+    \item Cell-average and cell-edge QD factors $E_{g,i}^{(s-1/2)}$ and $E_{g,i+1/2}^{(s-1/2)}$
+    \item Left and right boundary factors $C_{L,g}^{(s-1/2)}$ and $C_{R,g}^{(s-1/2)}$
+\end{enumerate}
+}
+\vspace{0.2em}
+
+\For{$g=1,\dots,G$}{
+    Compute cell-average QD factor $E_{g,i}^{(s-1/2)} = \dfrac{\sum_{m=1}^{M} \mu_m^2 \psi_{m,g,i} w_m}{\sum_{m=1}^{M} \psi_{m,g,i} w_m}$ for $i=1,\dots,N$\;
+    Compute cell-edge QD factor $E_{g,i+1/2}^{(s-1/2)} = \dfrac{\sum_{m=1}^{M} \mu_m^2 \psi_{m,g,i+1/2} w_m}{\sum_{m=1}^{M} \psi_{m,g,i+1/2} w_m}$ for $i=0,\dots,N$\;
+    Compute left boundary factor $C_{L,g}^{(s-1/2)}$ and right boundary factor $C_{R,g}^{(s-1/2)}$ from boundary angular fluxes\;
+}
+\Return{QD factors $E_g^{(s-1/2)}$ and boundary factors $C_{L,g}^{(s-1/2)}, C_{R,g}^{(s-1/2)}$}
+\end{algorithm}
+
+The homogenized one-group quantities collapse the multi-group solution onto a single energy group so the inner loop can solve a smaller one-group $k$-eigenvalue problem rapidly before checking convergence.
+
+\begin{algorithm}[!h]
+\caption{Homogenization of One-Group Quantities}
+\label{alg:one-group-quantities}
+
+\SetAlgoLined
+\SetAlgoSkip{0.15em}
+\vspace{0.1em}
+
+\KwFile{\code{solvers.compute\_one\_group\_quantities()}}
+\vspace{0.2em}
+\KwIn{
+\begin{enumerate}[label=\arabic*., nosep]
+    \item Spatial mesh, multi-group cross sections ($\Sigma_{t,g}$, $\Sigma_{a,g}$, $\Sigma_{f,g}$, $\nu_{f,g}$, $\chi_g$), and boundary conditions
+    \item Multi-group LOQD cell-average fluxes $\phi_{g,i}^{(s)}$, cell-edge fluxes $\phi_{g,i+1/2}^{(s)}$, and cell-edge currents $J_{g,i+1/2}^{(s)}$
+    \item Group QD factors ($E_{g,i}^{(s-1/2)}$, $E_{g,i+1/2}^{(s-1/2)}$) and boundary factors ($C_{L,g}^{(s-1/2)}$, $C_{R,g}^{(s-1/2)}$)
+\end{enumerate}
+}
+\KwOut{
+\begin{enumerate}[label=\arabic*., nosep]
+    \item Homogenized one-group cross sections ($\overline{\Sigma}_{a,i}^{(s)}$, $\overline{\Sigma}_{f,i}^{(s)}$, $\overline{\nu}_{f,i}^{(s)}$)
+    \item Homogenized one-group QD factors ($\overline{E}_i^{(s-1/2)}$, $\overline{E}_{i+1/2}^{(s-1/2)}$) and boundary factors ($\overline{C}_L^{(s-1/2)}$, $\overline{C}_R^{(s-1/2)}$)
+\end{enumerate}
+}
+\vspace{0.2em}
+
+Compute total cell-average scalar flux $\phi_i^{(s)} = \sum_{g=1}^{G} \phi_{g,i}^{(s)}$ and total cell-edge scalar flux $\phi_{i+1/2}^{(s)} = \sum_{g=1}^{G} \phi_{g,i+1/2}^{(s)}$\;
+Compute total cell-edge current $J_{i+1/2}^{(s)} = \sum_{g=1}^{G} J_{g,i+1/2}^{(s)}$\;
+Compute flux-weighted one-group cross sections $\overline{\Sigma}_{a,i}^{(s)}$, $\overline{\Sigma}_{f,i}^{(s)}$, and $\overline{\nu}_{f,i}^{(s)}$\;
+Compute homogenized one-group QD factors $\overline{E}_i^{(s-1/2)}$, $\overline{E}_{i+1/2}^{(s-1/2)}$ and boundary factors $\overline{C}_L^{(s-1/2)}$, $\overline{C}_R^{(s-1/2)}$\;
+\Return{homogenized one-group cross sections and QD/boundary factors}
+\end{algorithm}
+
+
+To construct the one-group low-order Quasi-Diffusion (LOQD) problem for the inner loop, the multi-group solution from outer step $s$ is collapsed across energy groups $g = 1,\dots,G$.
+
+\paragraph{Total Fluxes and Current.}
+The total cell-average scalar flux, total cell-edge scalar flux, and total cell-edge current are given by
+\begin{align*}
+\phi_i^{(s)} &= \sum_{g=1}^{G} \phi_{g,i}^{(s)}, &
+\phi_{i+1/2}^{(s)} &= \sum_{g=1}^{G} \phi_{g,i+1/2}^{(s)}, \\
+J_{i+1/2}^{(s)} &= \sum_{g=1}^{G} J_{g,i+1/2}^{(s)}.
+\end{align*}
+
+\paragraph{Homogenized Cross Sections.}
+Flux-weighted one-group absorption and fission production cross sections in cell $i$ are defined by
+\begin{align*}
+\overline{\Sigma}_{a,i}^{(s)} &= \frac{\sum_{g=1}^{G} \Sigma_{a,g,i}\,\phi_{g,i}^{(s)}}{\phi_i^{(s)}}, &
+\left(\overline{\nu}_f\overline{\Sigma}_f\right)_{i}^{(s)} &= \frac{\sum_{g=1}^{G} \nu_{f,g,i}\Sigma_{f,g,i}\,\phi_{g,i}^{(s)}}{\phi_i^{(s)}},
+\end{align*}
+with $\overline{\Sigma}_{f,i}^{(s)}$ and $\overline{\nu}_{f,i}^{(s)}$ defined analogously from the flux-weighted fission production rate.
+
+\paragraph{Homogenized QD and Boundary Factors.}
+The homogenized one-group QD factors in cell $i$ and at cell edge $i+1/2$ are defined by
+\begin{align*}
+\overline{E}_i^{(s-1/2)} &= \frac{\sum_{g=1}^{G} E_{g,i}^{(s-1/2)}\,\phi_{g,i}^{(s)}}{\phi_i^{(s)}}, &
+\overline{E}_{i+1/2}^{(s-1/2)} &= \frac{\sum_{g=1}^{G} E_{g,i+1/2}^{(s-1/2)}\,\phi_{g,i+1/2}^{(s)}}{\phi_{i+1/2}^{(s)}},
+\end{align*}
+and the homogenized left and right boundary factors at $x = 0$ (edge $1/2$) and $x = X$ (edge $N+1/2$) are defined by
+\begin{align*}
+\overline{C}_L^{(s-1/2)} &= \frac{\sum_{g=1}^{G} C_{L,g}^{(s-1/2)}\,\phi_{g,1/2}^{(s)}}{\phi_{1/2}^{(s)}}, &
+\overline{C}_R^{(s-1/2)} &= \frac{\sum_{g=1}^{G} C_{R,g}^{(s-1/2)}\,\phi_{g,N+1/2}^{(s)}}{\phi_{N+1/2}^{(s)}}.
+\end{align*}
+
+\paragraph{One-Group Wieland-Shift Inner Loop.}
+Within outer iteration $s$, the inner iterations $\ell = 1, 2, \dots$ solve the one-group low-order Quasi-Diffusion (LOQD) problem using Wieland-shift acceleration to update the cell-average scalar flux $\phi_i^{(s,\ell)}$, cell-edge current $J_{i+1/2}^{(s,\ell)}$, and multiplication factor $k^{(s,\ell)}$.
+Given the previous inner iterates $\phi_i^{(s,\ell-1)}$ and $k^{(s,\ell-1)}$, the Wieland shift in cell $i = 1,\dots,N$ is defined by
+\begin{equation}
+\tilde{\Sigma}_{i}^{(s,\ell)} = (1 - \delta)\min\!\left[\overline{\Sigma}_{a,i}^{(s)},\, \frac{1}{k^{(s,\ell-1)}}\,\overline{\nu}_{f,i}^{(s)}\overline{\Sigma}_{f,i}^{(s)}\right], \qquad \delta = 10^{-3}.
+\end{equation}
+The shifted one-group neutron balance equation in cell $i = 1,\dots,N$ is
+\begin{equation}
+J_{i+1/2}^{(s,\ell)} - J_{i-1/2}^{(s,\ell)} + \left(\overline{\Sigma}_{a,i}^{(s)} - \tilde{\Sigma}_{i}^{(s,\ell)}\right)\Delta x_i \phi_i^{(s,\ell)} = \left(\frac{1}{k^{(s,\ell-1)}}\,\overline{\nu}_{f,i}^{(s)}\overline{\Sigma}_{f,i}^{(s)} - \tilde{\Sigma}_{i}^{(s,\ell)}\right)\Delta x_i \phi_i^{(s,\ell-1)},
+\end{equation}
+coupled with the discrete current/moment relations, boundary conditions, and cell-edge flux closures consistent with the homogenized one-group QD and boundary factors. After solving for $\phi_i^{(s,\ell)}$ and $J_{i+1/2}^{(s,\ell)}$, the multiplication factor is updated from the one-group neutron balance by
+\begin{equation}
+k^{(s,\ell)} = \frac{\sum_{i=1}^{N} \overline{\nu}_{f,i}^{(s)}\overline{\Sigma}_{f,i}^{(s)}\Delta x_i \phi_i^{(s,\ell)}}{J_{N+1/2}^{(s,\ell)} - J_{1/2}^{(s,\ell)} + \sum_{i=1}^{N} \overline{\Sigma}_{a,i}^{(s)}\Delta x_i \phi_i^{(s,\ell)}}.
+\end{equation}
+
+
+\clearpage
+\section{Results}
+\label{sec:results}
+
+\subsection{Test A}
+\label{subsec:results-test-a}
+\begin{testcasesection}{test_a}
+\begin{table}[!ht]
+    \centering
+    \caption{Test A converged multiplication factor $k$ and outer iteration count.}
+    \label{tab:test_a_summary}
+    \begin{tabular}{c c}
+        \toprule
+        Converged $k$ & Outer Iterations ($s$) \\
+        \midrule
+        \texttt{+1.1475941e+00} & 10 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[!ht]
+    \centering
+    \caption{Test A group scalar flux $\phi_g$ at $x = 0.54\text{ cm}$.}
+    \label{tab:test_a_flux_054}
+    \begin{tabular}{c c}
+        \toprule
+        Group $g$ & $\phi_g(0.54\text{ cm})$ \\
+        \midrule
+        1 & \texttt{+7.1746540e-02} \\
+        2 & \texttt{+8.8965460e-01} \\
+        3 & \texttt{+3.7902597e-02} \\
+        4 & \texttt{+6.7904237e-04} \\
+        5 & \texttt{+1.7004741e-05} \\
+        6 & \texttt{+2.1209467e-07} \\
+        7 & \texttt{+3.7382917e-09} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.72\linewidth]{01_k_history.png}
+    \caption{Test A multiplication factor $k^{(s)}$ vs. outer iteration index $s$.}
+    \label{fig:test_a_k_vs_s}
+\end{figure}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.72\linewidth]{02_convergence_history.png}
+    \caption{Test A infinity-norm convergence history $\|\boldsymbol{\phi}^{(s)} - \boldsymbol{\phi}^{(s-1)}\|_\infty$ vs. outer iteration index $s$.}
+    \label{fig:test_a_linf_vs_s}
+\end{figure}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.72\linewidth]{05_log_one_minus_sum_phi_sq.png}
+    \caption{Test A $\log_{10}\!\left(1 - \sum_{g=1}^{G} \phi_{g,i}^2\right)$ vs. cell center $x_i$.}
+    \label{fig:test_a_log_metric_vs_x}
+\end{figure}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.72\linewidth]{09_spectrum_x_0p54.png}
+    \caption{Test A group scalar flux $\phi_g$ at $x = 0.54\text{ cm}$ vs. energy group $g$.}
+    \label{fig:test_a_phi_g_054_vs_g}
+\end{figure}
+\end{testcasesection}
+
+\clearpage
+\subsection{Test B}
+\label{subsec:results-test-b}
+\begin{testcasesection}{test_b}
+\begin{table}[!ht]
+    \centering
+    \caption{Test B converged multiplication factor $k$ and outer iteration count.}
+    \label{tab:test_b_summary}
+    \begin{tabular}{c c}
+        \toprule
+        Converged $k$ & Outer Iterations ($s$) \\
+        \midrule
+        \texttt{+1.5000000e+00} & 11 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[!ht]
+    \centering
+    \caption{Test B group scalar flux $\phi_g$ at $x \in \{0.63, 9.45, 10.71, 19.53\}\text{ cm}$.}
+    \label{tab:test_b_phi_points}
+    \begin{tabular}{c c c c c}
+        \toprule
+        Group $g$ & $x = 0.63\text{ cm}$ & $x = 9.45\text{ cm}$ & $x = 10.71\text{ cm}$ & $x = 19.53\text{ cm}$ \\
+        \midrule
+        1 & \texttt{+8.9712675e-01} & \texttt{+8.9596205e-01} & \texttt{+8.8349624e-01} & \texttt{+8.7460577e-01} \\
+        2 & \texttt{+5.8275472e-02} & \texttt{+8.0426440e-02} & \texttt{+1.2633417e-01} & \texttt{+1.7243456e-01} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[!ht]
+    \centering
+    \caption{Test B group current $J_g$ at $x \in \{0.63, 9.45, 10.71, 19.53\}\text{ cm}$.}
+    \label{tab:test_b_j_points}
+    \begin{tabular}{c c c c c}
+        \toprule
+        Group $g$ & $x = 0.63\text{ cm}$ & $x = 9.45\text{ cm}$ & $x = 10.71\text{ cm}$ & $x = 19.53\text{ cm}$ \\
+        \midrule
+        1 & \texttt{+2.6903212e-06} & \texttt{+6.4495792e-03} & \texttt{+8.2316277e-03} & \texttt{+4.8306711e-05} \\
+        2 & \texttt{-2.5817108e-06} & \texttt{-6.4485292e-03} & \texttt{-8.2306083e-03} & \texttt{-4.8210532e-05} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.72\linewidth]{01_k_history.png}
+    \caption{Test B multiplication factor $k^{(s)}$ vs. outer iteration index $s$.}
+    \label{fig:test_b_k_vs_s}
+\end{figure}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.72\linewidth]{02_convergence_history.png}
+    \caption{Test B infinity-norm convergence history $\|\boldsymbol{\phi}^{(s)} - \boldsymbol{\phi}^{(s-1)}\|_\infty$ vs. outer iteration index $s$.}
+    \label{fig:test_b_linf_vs_s}
+\end{figure}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.72\linewidth]{03_phi_avg_groups.png}
+    \caption{Test B cell-average group scalar flux $\phi_{g,i}$ vs. cell center $x_i$.}
+    \label{fig:test_b_phi_avg_groups}
+\end{figure}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.72\linewidth]{04_phi_tot_avg.png}
+    \caption{Test B cell-average total scalar flux $\phi_i$ vs. cell center $x_i$.}
+    \label{fig:test_b_phi_tot_avg}
+\end{figure}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.72\linewidth]{05_log_one_minus_sum_phi_sq.png}
+    \caption{Test B $\log_{10}\!\left(1 - \sum_{g=1}^{G} \phi_{g,i}^2\right)$ vs. cell center $x_i$.}
+    \label{fig:test_b_log_metric_vs_x}
+\end{figure}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.72\linewidth]{06_J_edge_groups.png}
+    \caption{Test B cell-edge group current $J_{g,i+1/2}$ vs. cell edge $x_{i+1/2}$.}
+    \label{fig:test_b_j_edge_groups}
+\end{figure}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.72\linewidth]{07_J_tot_edge.png}
+    \caption{Test B cell-edge total current $J_{i+1/2}$ vs. cell edge $x_{i+1/2}$.}
+    \label{fig:test_b_j_tot_edge}
+\end{figure}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.72\linewidth]{08_phi_edge_groups.png}
+    \caption{Test B cell-edge group scalar flux $\phi_{g,i+1/2}$ vs. cell edge $x_{i+1/2}$.}
+    \label{fig:test_b_phi_edge_groups}
+\end{figure}
+\end{testcasesection}
+
+
+\clearpage
+\subsection{Test C}
+\label{subsec:results-test-c}
+\begin{testcasesection}{test_c}
+\begin{table}[!ht]
+    \centering
+    \caption{Test C converged multiplication factor $k$ and outer iteration count.}
+    \label{tab:test_c_summary}
+    \begin{tabular}{c c}
+        \toprule
+        Converged $k$ & Outer Iterations ($s$) \\
+        \midrule
+        \texttt{+9.8475725e-01} & 12 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[!ht]
+    \centering
+    \caption{Test C group scalar flux $\phi_g$ at $x \in \{0.63, 9.45, 10.71, 19.53\}\text{ cm}$.}
+    \label{tab:test_c_phi_points}
+    \begin{tabular}{c c c c c}
+        \toprule
+        Group $g$ & $x = 0.63\text{ cm}$ & $x = 9.45\text{ cm}$ & $x = 10.71\text{ cm}$ & $x = 19.53\text{ cm}$ \\
+        \midrule
+        1 & \texttt{+1.5951209e-01} & \texttt{+1.5361822e-01} & \texttt{+1.4703229e-01} & \texttt{+1.4033845e-01} \\
+        2 & \texttt{+6.2489804e-01} & \texttt{+6.0824369e-01} & \texttt{+5.9899881e-01} & \texttt{+5.8124551e-01} \\
+        3 & \texttt{+1.7956916e-01} & \texttt{+1.8272248e-01} & \texttt{+1.8652401e-01} & \texttt{+1.8966253e-01} \\
+        4 & \texttt{+3.1843942e-02} & \texttt{+3.4591704e-02} & \texttt{+3.7670589e-02} & \texttt{+4.0701915e-02} \\
+        5 & \texttt{+9.2431215e-03} & \texttt{+1.3778709e-02} & \texttt{+1.9823818e-02} & \texttt{+2.6727539e-02} \\
+        6 & \texttt{+1.4890346e-03} & \texttt{+3.3395843e-03} & \texttt{+8.6020132e-03} & \texttt{+1.4090492e-02} \\
+        7 & \texttt{+5.3101529e-04} & \texttt{+1.2999152e-03} & \texttt{+3.2373571e-03} & \texttt{+5.6807542e-03} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[!ht]
+    \centering
+    \caption{Test C group current $J_g$ at $x \in \{0.63, 9.45, 10.71, 19.53\}\text{ cm}$.}
+    \label{tab:test_c_j_points}
+    \begin{tabular}{c c c c c}
+        \toprule
+        Group $g$ & $x = 0.63\text{ cm}$ & $x = 9.45\text{ cm}$ & $x = 10.71\text{ cm}$ & $x = 19.53\text{ cm}$ \\
+        \midrule
+        1 & \texttt{+1.1150833e-04} & \texttt{+4.5600702e-03} & \texttt{+5.1211318e-03} & \texttt{+7.7463877e-05} \\
+        2 & \texttt{+1.9049705e-04} & \texttt{+4.7460681e-03} & \texttt{+5.1878124e-03} & \texttt{+1.6286093e-04} \\
+        3 & \texttt{+1.5463804e-06} & \texttt{-1.1618206e-03} & \texttt{-1.1628476e-03} & \texttt{-1.6211366e-06} \\
+        4 & \texttt{-4.5754815e-06} & \texttt{-8.3467615e-04} & \texttt{-8.7023289e-04} & \texttt{-7.6049807e-06} \\
+        5 & \texttt{-9.6222211e-06} & \texttt{-1.8159831e-03} & \texttt{-2.1686548e-03} & \texttt{-4.9280681e-05} \\
+        6 & \texttt{-7.0723925e-07} & \texttt{-8.5501045e-04} & \texttt{-1.3662323e-03} & \texttt{-2.6198381e-05} \\
+        7 & \texttt{-2.1582731e-07} & \texttt{-3.0936403e-04} & \texttt{-4.3800395e-04} & \texttt{-7.3136669e-06} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.72\linewidth]{01_k_history.png}
+    \caption{Test C multiplication factor $k^{(s)}$ vs. outer iteration index $s$.}
+    \label{fig:test_c_k_vs_s}
+\end{figure}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.72\linewidth]{02_convergence_history.png}
+    \caption{Test C infinity-norm convergence history $\|\boldsymbol{\phi}^{(s)} - \boldsymbol{\phi}^{(s-1)}\|_\infty$ vs. outer iteration index $s$.}
+    \label{fig:test_c_linf_vs_s}
+\end{figure}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.72\linewidth]{03_phi_avg_groups.png}
+    \caption{Test C cell-average group scalar flux $\phi_{g,i}$ vs. cell center $x_i$.}
+    \label{fig:test_c_phi_avg_groups}
+\end{figure}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.72\linewidth]{04_phi_tot_avg.png}
+    \caption{Test C cell-average total scalar flux $\phi_i$ vs. cell center $x_i$.}
+    \label{fig:test_c_phi_tot_avg}
+\end{figure}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.72\linewidth]{05_log_one_minus_sum_phi_sq.png}
+    \caption{Test C $\log_{10}\!\left(1 - \sum_{g=1}^{G} \phi_{g,i}^2\right)$ vs. cell center $x_i$.}
+    \label{fig:test_c_log_metric_vs_x}
+\end{figure}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.72\linewidth]{06_J_edge_groups.png}
+    \caption{Test C cell-edge group current $J_{g,i+1/2}$ vs. cell edge $x_{i+1/2}$.}
+    \label{fig:test_c_j_edge_groups}
+\end{figure}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.72\linewidth]{07_J_tot_edge.png}
+    \caption{Test C cell-edge total current $J_{i+1/2}$ vs. cell edge $x_{i+1/2}$.}
+    \label{fig:test_c_j_tot_edge}
+\end{figure}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.72\linewidth]{08_phi_edge_groups.png}
+    \caption{Test C cell-edge group scalar flux $\phi_{g,i+1/2}$ vs. cell edge $x_{i+1/2}$.}
+    \label{fig:test_c_phi_edge_groups}
+\end{figure}
+\end{testcasesection}
+
+
+\clearpage
+\section{Run Instructions}
+In my submission, I have the report PDF and the project ZIP file.
+The ZIP file can be unzipped and the code can be run according to the instructions in the \texttt{README.md} file.
+
+\label{sec:run-instructions}
+\lstinputlisting[
+    language={},
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,
+    breakatwhitespace=false,
+    showstringspaces=false,
+    tabsize=4,
+    frame=single,
+    caption={Execution instructions (\texttt{README.md}).},
+    label={lst:readme}
+]{../README.md}
+
+
+\clearpage
+\section{Source Code}
+\label{sec:source-code}
+
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\footnotesize,
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    stepnumber=1,
+    numbersep=6pt,
+    breaklines=true,
+    breakatwhitespace=false,
+    showstringspaces=false,
+    tabsize=4,
+    frame=single,
+    keywordstyle=\color{blue},
+    commentstyle=\color{gray},
+    stringstyle=\color{teal}
+}
+
+\subsection{Master Execution (main.py)}
+\label{subsec:code-main}
+\lstinputlisting[caption={Master CLI entry point and execution driver (main.py).},label={lst:main}]{../main.py}
+
+\subsection{Spatial Mesh Builder (mesh\_builder.py)}
+\label{subsec:code-mesh-builder}
+\lstinputlisting[caption={One-dimensional spatial discretization module (mesh\_builder.py).},label={lst:mesh-builder}]{../mesh_builder.py}
+
+\subsection{Quadrature Generator (quadrature.py)}
+\label{subsec:code-quadrature}
+\lstinputlisting[caption={Double Gauss--Legendre angular quadrature generator (quadrature.py).},label={lst:quadrature}]{../quadrature.py}
+
+\subsection{Multilevel QD Solver (solvers.py)}
+\label{subsec:code-solvers}
+\lstinputlisting[caption={Multilevel multi-group quasi-diffusion $k$-eigenvalue and sweep routines (solvers.py).},label={lst:solvers}]{../solvers.py}
+
+\subsection{Output and Logging Manager (output\_manager.py)}
+\label{subsec:code-output-manager}
+\lstinputlisting[caption={Logging, serialization, and formatted table export module (output\_manager.py).},label={lst:output-manager}]{../output_manager.py}
+
+\subsection{Report Plotting Module (plots.py)}
+\label{subsec:code-plots}
+\lstinputlisting[caption={Marker-free figure generation module (plots.py).},label={lst:plots}]{../plots.py}
+
+\subsection{Test A Input (input\_files/test\_a.py)}
+\label{subsec:code-test-a}
+\lstinputlisting[caption={Input parameters for Test A (input\_files/test\_a.py).},label={lst:test-a}]{../input_files/test_a.py}
+
+\subsection{Test B Input (input\_files/test\_b.py)}
+\label{subsec:code-test-b}
+\lstinputlisting[caption={Input parameters for Test B (input\_files/test\_b.py).},label={lst:test-b}]{../input_files/test_b.py}
+
+\subsection{Test C Input (input\_files/test\_c.py)}
+\label{subsec:code-test-c}
+\lstinputlisting[caption={Input parameters for Test C (input\_files/test\_c.py).},label={lst:test-c}]{../input_files/test_c.py}
+
+
+\end{document}
