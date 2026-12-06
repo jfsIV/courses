@@ -1,0 +1,70 @@
+\documentclass{article}
+
+\usepackage{mypreamble}
+\usepackage{ncsutitle}
+
+\begin{document}
+
+\makencsutitle[
+    coursecode = {NE 570},
+    coursename = {MC for Radiation Transport},
+    assignment = {Computer Project 3},
+    professor = {Dr. John F. Zino},
+]
+
+\tableofconents
+
+\section{Introduction}
+Spontaneous fission sources, $^{252}\text{Cf}$ for example, emit both neutrons and gamma rays simultaneously.
+As such, the radiation transport problem is a coupled neutron--photon transport calculation.
+High-atomic-number materials, like lead, effectively shield against gamma rays, but are poor neutron shields.
+Conversely, low-atomic-number materials, like polyethylene, efficiently slow neutrons, but provide little photon shielding.
+Furthermore, thermalized neutrons captured in hydrogen produce secondary capture gamma rays, requiring coupled neutron--photon transport to accurately predict the total dose rate.
+In this project, we used MCNP6 to determine the optimal thicknesses and ordering of a two-region lead and polyethylene slab shield within a $6\,\text{in.}$ total thickness limit to minimize the total tissue dose rate from a $3\,\text{g}$ $^{252}\text{Cf}$ source.
+
+
+\section{Methodology}
+\subsection{MCNP Model}
+The problem geometry is a two-layer shielding problem in an atmosphere of air.
+An isotropic Cf-252 point source is located at $(x,y,z) = (-5.0, 0.0, 0.0)\,\text{cm}$.
+A spherical air detector of radius $2.0\,\text{cm}$ is centered at $(20.0, 0.0, 0.0)\,\text{cm}$, maintaining a fixed source-to-detector distance of $25.0\,\text{cm}$.
+Between the source and detector, a two-region shield with a fixed total thickness of $6.0\,\text{in.}$ ($15.24\,\text{cm}$) extends from $x = 0.0\,\text{cm}$ to $x = 15.24\,\text{cm}$.
+The shield is split into two regions of either natural lead or polyethylene with thermal neutron scattering applied to the polyethylene.
+
+Because Cf-252 emits both fission neutrons and prompt fission gamma rays, each geometry is evaluated using two separate MCNP6 calculations:
+\begin{enumerate}
+    \item Coupled Neutron--Photon (\code{mode n p}): Simulates the Cf-252 fission spectrum and transports secondary gamma rays produced by neutrons.
+    \item Prompt Fission Gamma (\code{mode p}): Simulates the Cf-252 prompt fission gamma-ray energy spectrum.
+\end{enumerate}
+
+The dose rates of these two calculations are added to determine the total dose rate.
+
+
+\subsection{Optimization Strategy and Tallies}
+\subsection{Optimization Strategy and Tallies}
+To determine the optimal shield configuration, I performed a multi-stage sweep for both material orderings (\code{Pb/Poly} and \code{Poly/Pb}).
+First, a coarse sweep starts with a solid block of one material and replaces $1\,\text{in.}$ at a time until the entire slab is replaced.
+Second, I select the superior material ordering based on the lowest calculated total dose rate.
+Third, I run a finer sweep around the minimum dose region in the superior ordering to pinpoint the optimal layer thicknesses.
+
+I evaluate track-length cell flux tallies (\code{F24:n} and \code{F14:p}) in the detector cell using the DS02 neutron and photon tissue dose response functions.
+For a $3.0\,\text{g}$ Cf-252 source with a specific activity of $2.3 \times 10^{12}\,\text{n/s}\cdot\text{g}$, the neutron source strength is
+\begin{equation}
+    S_n = (3.0\,\text{g}) \left(2.3 \times 10^{12}\,\frac{\text{n}}{\text{s}\cdot\text{g}}\right) = 6.90 \times 10^{12}\,\text{n/s}.
+\end{equation}
+Using the Cf-252 prompt emission multiplicities of $\bar{\nu}_n = 3.76\,\text{neutrons/fission}$ and $\bar{\nu}_\gamma = 8.3\,\text{photons/fission}$, I scale the neutron source strength to determine the prompt gamma source strength:
+\begin{equation}
+    S_p = S_n \left(\frac{\bar{\nu}_\gamma}{\bar{\nu}_n}\right) = \left(6.90 \times 10^{12}\,\text{n/s}\right) \left(\frac{8.3}{3.76}\right) = 1.523 \times 10^{13}\,\text{photons/s}.
+\end{equation}
+Finally, I apply the $3.6 \times 10^{9}$ conversion factor to convert the neutron tally from $\text{Gy}\cdot\text{m}^2$ to $\text{Rad/hr}$ and sum all three dose components:
+\begin{equation}
+    DR_{\text{Total}} = \left(3.6 \times 10^{9}\right) S_n \, R_{n,\text{CFNP}} + S_n \, R_{p,\text{CFNP}} + S_p \, R_{p,\text{CFP}}
+\end{equation}
+where $R_{n,\text{CFNP}}$, $R_{p,\text{CFNP}}$, and $R_{p,\text{CFP}}$ are the raw MCNP tally responses per source particle.
+
+
+\section{Results}
+
+\subsection{Optimal Shield Configuration}
+
+\end{document}
