@@ -137,4 +137,3 @@ def save_convergence_summary(results_dir, problem_name, results_dict):
         f.write(f"{'Iter s':<10s}{'||phi^(s) - phi^(s-1)||_inf':<28s}{'Est. Spectral Radius rho^(s)':<28s}\n")
         for idx in range(n_iter):
             f.write(f"{idx + 1:<10d}{l_inf_hist[idx]:<28.6e}{rho_hist[idx]:<28.6f}\n")
-

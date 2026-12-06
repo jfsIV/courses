@@ -28,7 +28,7 @@ def run_simulation():
     run_env = get_sourced_env(mcnp_env_path)
     run_env["OMP_NUM_THREADS"] = cores
 
-    cmd = ["nice", "-n", "19", "mcnp6", f"i={input_file}", "tasks", cores]
+    cmd = ["nice", "-n", "14", "mcnp6", f"i={input_file}", f"tasks={cores}"]
     subprocess.run(cmd, env=run_env, check=True)
 
 
