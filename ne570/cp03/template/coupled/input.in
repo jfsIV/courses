@@ -59,5 +59,4 @@ m1    7014.50c    0.0000425     $ Air at STP
 m2    82000.50c   0.032965307   $ Lead Shield
 m3    1001.50c    0.0795868     $ Poly
       6012.50c    0.0395211
-mt3   poly.01t
- 
+mt3   poly.01t 

@@ -1,15 +1,15 @@
-      Cf-252 Fission Gamma Source Problem
+    Cf-252 Fission Gamma Source Problem
 1     1 0.0000538     -1 -2     imp:p=1 
-2     2 0.032965307   -1  2 -3  imp:p=1
-3     3 0.1191079     -1  3 -4  imp:p=1
+2     MAT_1 RHO_1   -1  2 -3  imp:p=1
+3     MAT_2 RHO_2     -1  3 -4  imp:p=1
 4     1 0.0000538     -1  4 -5  imp:p=1
 5     1 0.0000538     -1  4  5  imp:p=1
 6     0                1        imp:p=0
 
 1     so  500.0
 2     px  0.0
-3     px  5.0
-4     px  10.0
+3     px  INTERFACE_CM
+4     px  15.24
 5     sx  20.0 2.0
  
 mode  p 
@@ -36,4 +36,4 @@ m1    7014    0.0000425     $ Air at STP
       8016    0.0000113
 m2    82000   0.032965307   $ Lead Shield
 m3    1001    0.0795868     $ Poly
-      6012    0.0395211 
+      6012    0.0395211

@@ -12,8 +12,9 @@
     professor = {Dr. John F. Zino},
 ]
 
-\tableofconents
+\tableofcontents
 
+\clearpage
 \section{Introduction}
 Spontaneous fission sources, $^{252}\text{Cf}$ for example, emit both neutrons and gamma rays simultaneously.
 As such, the radiation transport problem is a coupled neutron--photon transport calculation.
@@ -41,30 +42,99 @@ The dose rates of these two calculations are added to determine the total dose r
 
 
 \subsection{Optimization Strategy and Tallies}
-\subsection{Optimization Strategy and Tallies}
-To determine the optimal shield configuration, I performed a multi-stage sweep for both material orderings (\code{Pb/Poly} and \code{Poly/Pb}).
-First, a coarse sweep starts with a solid block of one material and replaces $1\,\text{in.}$ at a time until the entire slab is replaced.
-Second, I select the superior material ordering based on the lowest calculated total dose rate.
-Third, I run a finer sweep around the minimum dose region in the superior ordering to pinpoint the optimal layer thicknesses.
+To determine the optimal shield configuration, I did a multi-stage sweep for both material orderings (\code{Pb/Poly}) and \code{Poly/Pb}).
+First, a coarse sweep starts with a solid block of material and replaces 1in. at a time until the entire material is replaced.
+Second, the superior material configuration will be chosen based on the lowest calculated total dose rate.
+Third, a finer mesh sweeep starts around the minimum dose in the superior materialto determine the optimal layer thickness.
 
-I evaluate track-length cell flux tallies (\code{F24:n} and \code{F14:p}) in the detector cell using the DS02 neutron and photon tissue dose response functions.
-For a $3.0\,\text{g}$ Cf-252 source with a specific activity of $2.3 \times 10^{12}\,\text{n/s}\cdot\text{g}$, the neutron source strength is
-\begin{equation}
-    S_n = (3.0\,\text{g}) \left(2.3 \times 10^{12}\,\frac{\text{n}}{\text{s}\cdot\text{g}}\right) = 6.90 \times 10^{12}\,\text{n/s}.
-\end{equation}
-Using the Cf-252 prompt emission multiplicities of $\bar{\nu}_n = 3.76\,\text{neutrons/fission}$ and $\bar{\nu}_\gamma = 8.3\,\text{photons/fission}$, I scale the neutron source strength to determine the prompt gamma source strength:
-\begin{equation}
-    S_p = S_n \left(\frac{\bar{\nu}_\gamma}{\bar{\nu}_n}\right) = \left(6.90 \times 10^{12}\,\text{n/s}\right) \left(\frac{8.3}{3.76}\right) = 1.523 \times 10^{13}\,\text{photons/s}.
-\end{equation}
-Finally, I apply the $3.6 \times 10^{9}$ conversion factor to convert the neutron tally from $\text{Gy}\cdot\text{m}^2$ to $\text{Rad/hr}$ and sum all three dose components:
+Track-length cell flux tallies (\texttt{F24:n} and \texttt{F14:p}) are evaluated in the detector cell using the DS02 neutron and photon tissue dose response functions.
+
+For a $3.0\,\text{g}$ $^{252}\text{Cf}$ source with a specific neutron yield of $2.3 \times 10^{12}\,\text{n/s}\cdot\text{g}$ ($3.76\,\text{neutrons/fission}$ and $8.3\,\text{photons/fission}$), the neutron and prompt gamma source strengths are $S_n = 6.90 \times 10^{12}\,\text{n/s}$ and $S_p = 1.523 \times 10^{13}\,\text{photons/s}$.
+Applying the neutron unit conversion factor of $3.6 \times 10^{9}$ to convert from $\text{Gy}\cdot\text{m}^2$ to $\text{Rad/hr}$, the total tissue dose rate is obtained by summing all three dose components:
 \begin{equation}
     DR_{\text{Total}} = \left(3.6 \times 10^{9}\right) S_n \, R_{n,\text{CFNP}} + S_n \, R_{p,\text{CFNP}} + S_p \, R_{p,\text{CFP}}
 \end{equation}
-where $R_{n,\text{CFNP}}$, $R_{p,\text{CFNP}}$, and $R_{p,\text{CFP}}$ are the raw MCNP tally responses per source particle.
+where $R_{n,\text{CFNP}}$, $R_{p,\text{CFNP}}$, and $R_{p,\text{CFP}}$ denote the raw MCNP tally responses per source particle.
 
 
 \section{Results}
 
-\subsection{Optimal Shield Configuration}
+\subsection{Lead First}
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.8\textwidth]{../results/plot_lead_first.png}
+    \caption{}
+    \label{fig:total_dose_rate_sweep}
+\end{figure}
+
+\clearpage
+\begin{table}[!h]
+    \centering
+    \caption{Dose rates for the Pb/Poly shield ordering (6.0 in. total thickness).}
+    \label{tab:lead_first}
+    \begin{tabular}{ccccc}
+        \hline
+        Pb (in.) & Poly (in.) & Coupled (Rad/hr) & Photon (Rad/hr) & Total (Rad/hr) \\
+        \hline
+        0.00 & 6.00 & 1943.77 & 1311.62 & 3255.39 \\
+        1.00 & 5.00 & 2086.10 & 475.15 & 2561.25 \\
+        2.00 & 4.00 & 2388.43 & 161.51 & 2549.94 \\
+        3.00 & 3.00 & 2719.28 & 55.00 & 2774.28 \\
+        4.00 & 2.00 & 3265.17 & 14.84 & 3280.02 \\
+        5.00 & 1.00 & 3937.39 & 1.38 & 3938.78 \\
+        6.00 & 0.00 & 7575.60 & 0.00 & 7575.60 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+
+\subsection{Polyethylene First}
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.8\textwidth]{../results/plot_poly_first.png}
+    \caption{}
+    \label{fig:total_dose_rate_sweep}
+\end{figure}
+
+\clearpage
+\begin{table}[!h]
+    \centering
+    \caption{Dose rates for the Poly/Pb shield ordering (6.0 in. total thickness).}
+    \label{tab:poly_first}
+    \begin{tabular}{ccccc}
+        \hline
+        Poly (in.) & Pb (in.) & Coupled (Rad/hr) & Photon (Rad/hr) & Total (Rad/hr) \\
+        \hline
+        0.00 & 6.00 & 7575.60 & 0.00 & 7575.60 \\
+        1.00 & 5.00 & 5543.54 & 0.68 & 5544.22 \\
+        2.00 & 4.00 & 3506.04 & 11.61 & 3517.65 \\
+        3.00 & 3.00 & 2562.26 & 52.87 & 2615.13 \\
+        4.00 & 2.00 & 2003.76 & 147.83 & 2151.58 \\
+        4.10 & 1.90 & 1988.94 & 166.91 & 2155.85 \\
+        4.20 & 1.80 & 1924.81 & 187.84 & 2112.66 \\
+        4.30 & 1.70 & 1903.80 & 213.70 & 2117.50 \\
+        4.40 & 1.60 & 1847.77 & 235.15 & 2082.92 \\
+        4.50 & 1.50 & 1758.50 & 264.61 & 2023.12 \\
+        4.60 & 1.40 & 1748.94 & 295.49 & 2044.43 \\
+        4.70 & 1.30 & 1725.49 & 327.09 & 2052.58 \\
+        4.80 & 1.20 & 1634.50 & 365.44 & 1999.94 \\
+        4.90 & 1.10 & 1649.11 & 403.53 & 2052.64 \\
+        5.00 & 1.00 & 1625.26 & 448.10 & 2073.36 \\
+        5.10 & 0.90 & 1587.78 & 493.86 & 2081.64 \\
+        5.20 & 0.80 & 1580.79 & 541.52 & 2122.31 \\
+        5.30 & 0.70 & 1582.13 & 595.44 & 2177.57 \\
+        5.40 & 0.60 & 1588.86 & 656.61 & 2245.47 \\
+        5.50 & 0.50 & 1606.89 & 724.51 & 2331.40 \\
+        6.00 & 0.00 & 1943.77 & 1311.62 & 3255.39 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+
+\subsection{Optimal Shielding Configuration}
+From the results of the coarse sweep, I found the optimal shield material configuration to be polyethylene first, followed by lead.
+The optimal thicknesses of the two layers were determined to be $4.8\,\text{in.}$ of polyethylene and $1.2\,\text{in.}$ of lead.
+The lowest dose rate was $1999.94\,\text{Rad/hr}$, which is a $38.5\%$ reduction from the dose rate of a solid block of lead ($3255.39\,\text{Rad/hr}$) and a $38.3\%$ reduction from the dose rate of a solid block of polyethylene ($3240.00\,\text{Rad/hr}$).
+
 
 \end{document}

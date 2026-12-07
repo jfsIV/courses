@@ -1,3 +1,4 @@
+import numpy as np
 from pathlib import Path
 import shutil
 
@@ -91,11 +92,14 @@ def create_case(
 
 
 # running
-materials = ["Pb"]
-coarse_thicknesses = [0.0]
+# COARSE SWEEP
 #materials = ["Pb", "Poly"]
-#coarse_thicknesses = [0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0]  # inches
+#thicknesses = [0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0]  # inches
 
-for mat in materials:
-    for thick in coarse_thicknesses:
-        create_case(mat, thick)
+# FINE SWEEP
+materials = ["Poly"]
+thicknesses = np.linspace(4, 5.5, 16)
+
+for material in materials:
+    for thickness in thicknesses:
+        create_case(material, thickness)
