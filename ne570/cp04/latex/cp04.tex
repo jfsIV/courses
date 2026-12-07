@@ -1,0 +1,107 @@
+\documentclass{article}
+
+\usepackage{mypreamble}
+\usepackage{ncsutitle}
+
+\begin{document}
+
+\makencsutitle[
+    coursecode = {NE 570},
+    coursename = {MC for Radiation Transport},
+    assignment = {Computer Project 4},
+    professor = {Dr. John F. Zino},
+]
+
+\tableofcontents
+
+\clearpage
+\section{Introduction}
+Internal dosimetry is the study of radiation dose to human tissues from radionuclides distributed inside the body.
+Internal dosimetry is important for numerous health applications, including radiopharmaceutical therapy for cancer, accident response if someone ingests or inhales radioactive material, and radiation protection for workers in nuclear medicine and radiopharmaceutical production.
+
+Once an internal organ has uptaken radionuclides, it can begin affecting other body regions.
+Radiation emitted from a source organ can deposit energy in a target organ, and the absorbed dose to the target organ is proportional to the energy deposited per unit mass.
+The absorbed dose to a target organ depends on the source organ, the target organ, and the energy of the emitted radiation.
+
+Reference dosimetry compilations such as ICRP Publication~23 tabulate $\text{AF}$ values across organ pairs and photon energies for standardized human phantoms.
+
+This problem evaluates photon absorbed fractions using MCNP in a $70\,\text{kg}$ soft tissue phantom.
+Cuboid organ models are placed inside a cylindrical soft tissue phantom using ICRP Publication~23 reference masses and dimensions.
+Photon-only transport (\code{mode p}) with an \code{f16:p} energy deposition tally is used across twelve photon energies from $0.010\,\text{MeV}$ to $4.000\,\text{MeV}$.
+
+The study covers two sets of calculations compared against ICRP Publication~23 Table~G-4.
+First, single-organ ($S = T$) cases are evaluated for the thyroid ($18\,\text{g}$), spleen ($180\,\text{g}$), and liver ($1800\,\text{g}$).
+Second, a two-organ case with the spleen ($180\,\text{g}$) as source and the liver ($1800\,\text{g}$) as target is evaluated at specified phantom coordinates.
+
+\clearpage
+\section{Methodology}
+
+\subsection{MCNP Model}
+The internal dosimetry simulations use a $70\,\text{kg}$ soft tissue phantom.
+It is modeled as a cylinder with diameter $34\,\text{cm}$ and height $77\,\text{cm}$.
+The cylindrical boundary is defined by \code{cz 17.0}, and the top and bottom planes are \code{pz -38.5} and \code{pz 38.5}.
+Soft tissue (\code{m2}) fills the phantom at a density of $1.0\,\text{g/cm}^3$.
+Each organ is modeled as a cuboid of organ tissue (\code{m1}) at a density of $1.02\,\text{g/cm}^3$.
+Both materials share the elemental weight composition given in Table~1.
+
+All runs use photon-only transport (\code{mode p}) with local electron energy deposition (TTB).
+A volume-distributed source (\code{sdef}) samples uniformly inside the source cell across twelve photon energies from $0.010\,\text{MeV}$ to $4.000\,\text{MeV}$.
+An \code{f16:p} tally records energy deposition ($\text{MeV/g}$ per source photon) in the target cell.
+
+In the single-organ ($S = T$) cases, one organ cuboid is centered at the origin.
+The thyroid ($18\,\text{g}$) is modeled as $1.4\,\text{cm} \times 3.7\,\text{cm} \times 3.7\,\text{cm}$ in \code{T2.DAT}.
+The spleen ($180\,\text{g}$) is modeled as $3.0\,\text{cm} \times 6.0\,\text{cm} \times 10.0\,\text{cm}$ in \code{S2.DAT}.
+The liver ($1800\,\text{g}$) is modeled as $8.0\,\text{cm} \times 11.0\,\text{cm} \times 20.0\,\text{cm}$ in \code{L2.DAT}.
+
+In the two-organ ($S = \text{Spleen}$, $T = \text{Liver}$) case, both organs are placed in the phantom simultaneously.
+Each organ is oriented upright so its longest dimension runs parallel to the phantom $z$-axis.
+The liver ($1800\,\text{g}$) is centered at $(-9.0, +5.0, +5.5)\,\text{cm}$, and the spleen ($180\,\text{g}$) is centered at $(+6.5, -5.0, -5.5)\,\text{cm}$.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Summary of MCNP model geometry, mass, and source parameters.}
+    \label{tab:mcnp_model}
+    \begin{tabular}{llcc}
+        \toprule
+        Model / Organ & Material & Mass (g) & Dimensions / Center Location (cm) \\
+        \midrule
+        Soft Tissue Phantom & \code{m2} ($1.0\,\text{g/cm}^3$) & 70,000 & Cylinder: $R = 17.0$, $z \in [-38.5, 38.5]$ \\
+        Thyroid ($S=T$) & \code{m1} ($1.02\,\text{g/cm}^3$) & 18 & Cuboid: $1.4 \times 3.7 \times 3.7$ (centered at origin) \\
+        Spleen ($S=T$) & \code{m1} ($1.02\,\text{g/cm}^3$) & 180 & Cuboid: $3.0 \times 6.0 \times 10.0$ (centered at origin) \\
+        Liver ($S=T$) & \code{m1} ($1.02\,\text{g/cm}^3$) & 1800 & Cuboid: $8.0 \times 11.0 \times 20.0$ (centered at origin) \\
+        Spleen (Source, 2-organ) & \code{m1} ($1.02\,\text{g/cm}^3$) & 180 & Upright cuboid ($z$ longest); center $(+6.5, -5.0, -5.5)$ \\
+        Liver (Target, 2-organ) & \code{m1} ($1.02\,\text{g/cm}^3$) & 1800 & Upright cuboid ($z$ longest); center $(-9.0, +5.0, +5.5)$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{Absorbed Fraction}
+In internal dosimetry, the absorbed fraction ($\text{AF}$) is the fraction of photon energy emitted by a source region ($S$) absorbed within a target region ($T$).
+For a monoenergetic photon source of energy $E_{\gamma}$ [MeV] and a target organ of mass $m_{\text{T}}$ [g], the absorbed fraction is given by:
+\begin{equation}
+    \text{AF}(T \leftarrow S, E_{\gamma}) = \frac{T_{\text{F16}}\,m_{\text{T}}}{E_{\gamma}},
+\end{equation}
+where $T_{\text{F16}}$ is the MCNP \code{f16:p} energy deposition tally in $\text{MeV/g}$ per source photon.
+Because both $E_{\gamma}$ and $T_{\text{F16}}\,m_{\text{T}}$ represent energy in $\text{MeV}$ per emitted source photon, $\text{AF}$ is dimensionless and bounded between $0$ and $1$.
+
+For the single-organ cases ($S = T$), the source and target cells coincide, and $m_{\text{T}}$ is the reference mass of the organ being evaluated: $18\,\text{g}$ for the thyroid, $180\,\text{g}$ for the spleen, and $1800\,\text{g}$ for the liver.
+In the two-organ case ($S = \text{Spleen}$, $T = \text{Liver}$), photons are emitted uniformly within the spleen while energy deposition is tallied in the liver, so $m_{\text{T}} = 1800\,\text{g}$ is used in the normalization.
+
+The specific absorbed fraction ($\Phi$) normalizes the absorbed fraction by the target organ mass to express energy absorbed per unit target mass:
+\begin{equation}
+    \Phi(T \leftarrow S, E_{\gamma}) = \frac{\text{AF}(T \leftarrow S, E_{\gamma})}{m_{\text{T}}} = \frac{T_{\text{F16}}}{E_{\gamma}},
+\end{equation}
+which has units of $\text{g}^{-1}$.
+When a source emits a discrete photon spectrum with normalized yield weights $w_i$ ($\sum_i w_i = 1$) at energies $E_i$, the spectrum-averaged absorbed fraction is:
+\begin{equation}
+    \overline{\text{AF}}(T \leftarrow S) = \sum_{i} w_i\,\text{AF}(T \leftarrow S, E_i).
+\end{equation}
+
+
+\clearpage
+\section{Results}
+% Present single-organ (S = T) MCNP AF results vs. ICRP-23 Table G-4 for Thyroid, Spleen, and Liver.
+% Present two-organ (Source = Spleen, Target = Liver) MCNP AF results vs. ICRP-23 Table G-4 across photon energies.
+% Discuss accuracy, statistical uncertainties (particularly at low energies < 0.02 MeV), and why maximum target energy deposition per source photon occurs near 0.1 MeV rather than 0.01 MeV or 4.0 MeV.
+
+\end{document}
