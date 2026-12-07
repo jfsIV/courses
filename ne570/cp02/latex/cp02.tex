@@ -9,6 +9,7 @@
     coursename = {MC for Radiation Transport},
     assignment = {Computer Project 2},
     professor = {Dr. John F. Zino},
+    date = {December 6, 2026},
 ]
 
 \tableofcontents
@@ -34,9 +35,9 @@ We computed the MCNP build-up factors across different energies and thicknesses 
 \subsection{MCNP Model}
 To calculate the build-up factor, we considered a photon source with varying energy and various shield thicknesses of lead.
 The MCNP model contains a mono-energy point source at $(x,y,z)=(-5,0,0)$.
-There is a spherical detector filled with air at a fixed distance of \SI{30}{\centi\meter} from the source.
+There is a spherical detector filled with air at a fixed distance of 30cm from the source.
 Between the source and detector, there is a lead slab of various thicknesses to attenuate the gamma flux.
-Simulations were performed across eight source energies ($0.5, 1.0, 2.0, 3.0, 4.0, 6.0, 8.0,$ and \SI{10.0}{\mega\electronvolt}) and five optical thicknesses ($\mu r \in \{1, 2, 4, 7, 10\}$).
+Simulations were performed across eight source energies 0.5, 1.0, 2.0, 3.0, 4.0, 6.0, 8.0, 10 MeV and five thicknesses ($\mu r \in \{1, 2, 4, 7, 10\}$).
 
 \subsection{Tallies and Post-Processing}
 We evaluated track-length cell flux tallies (\texttt{F14:p} and \texttt{F24:p}) in the detector cell and applied the ICRP-26 air and DS02 tissue dose response functions, respectively.

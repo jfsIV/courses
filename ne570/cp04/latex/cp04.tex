@@ -10,6 +10,7 @@
     coursename = {MC for Radiation Transport},
     assignment = {Computer Project 4},
     professor = {Dr. John F. Zino},
+    date = {December 6, 2026},
 ]
 
 \tableofcontents
@@ -75,6 +76,7 @@ The liver ($1800\,\text{g}$) is centered at $(-9.0, +5.0, +5.5)\,\text{cm}$, and
     \end{tabular}
 \end{table}
 
+\clearpage
 \subsection{Absorbed Fraction}
 In internal dosimetry, the absorbed fraction ($\text{AF}$) is the fraction of photon energy emitted by a source region ($S$) absorbed within a target region ($T$).
 For a monoenergetic photon source of energy $E_{\gamma}$ [MeV] and a target organ of mass $m_{\text{T}}$ [g], the absorbed fraction is given by:
@@ -87,21 +89,145 @@ Because both $E_{\gamma}$ and $T_{\text{F16}}\,m_{\text{T}}$ represent energy in
 For the single-organ cases ($S = T$), the source and target cells coincide, and $m_{\text{T}}$ is the reference mass of the organ being evaluated: $18\,\text{g}$ for the thyroid, $180\,\text{g}$ for the spleen, and $1800\,\text{g}$ for the liver.
 In the two-organ case ($S = \text{Spleen}$, $T = \text{Liver}$), photons are emitted uniformly within the spleen while energy deposition is tallied in the liver, so $m_{\text{T}} = 1800\,\text{g}$ is used in the normalization.
 
-The specific absorbed fraction ($\Phi$) normalizes the absorbed fraction by the target organ mass to express energy absorbed per unit target mass:
-\begin{equation}
-    \Phi(T \leftarrow S, E_{\gamma}) = \frac{\text{AF}(T \leftarrow S, E_{\gamma})}{m_{\text{T}}} = \frac{T_{\text{F16}}}{E_{\gamma}},
-\end{equation}
-which has units of $\text{g}^{-1}$.
-When a source emits a discrete photon spectrum with normalized yield weights $w_i$ ($\sum_i w_i = 1$) at energies $E_i$, the spectrum-averaged absorbed fraction is:
-\begin{equation}
-    \overline{\text{AF}}(T \leftarrow S) = \sum_{i} w_i\,\text{AF}(T \leftarrow S, E_i).
-\end{equation}
-
 
 \clearpage
 \section{Results}
-% Present single-organ (S = T) MCNP AF results vs. ICRP-23 Table G-4 for Thyroid, Spleen, and Liver.
-% Present two-organ (Source = Spleen, Target = Liver) MCNP AF results vs. ICRP-23 Table G-4 across photon energies.
-% Discuss accuracy, statistical uncertainties (particularly at low energies < 0.02 MeV), and why maximum target energy deposition per source photon occurs near 0.1 MeV rather than 0.01 MeV or 4.0 MeV.
+
+\subsection{Liver Self-Absorption ($S = T$)}
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.8\linewidth]{../results/plot_af_liver.png}
+    \caption{Absorbed fraction versus photon energy for the cuboid liver self-absorption case ($S = T$, $1800\,\mathrm{g}$).}
+    \label{fig:af_liver}
+\end{figure}
+
+\begin{table}[!ht]
+    \centering
+    \caption{MCNP6.3 \texttt{f16:p} tallies, calculated absorbed fractions (AF), and ICRP Publication~23 Table~G-4 reference values for the liver ($S = T$, $m_{\mathrm{T}} = 1800\,\mathrm{g}$).}
+    \label{tab:af_liver}
+    \begin{tabular}{r r r r r r}
+        \toprule
+        Energy (MeV) & $T_{\mathrm{F16}}$ (MeV/g) & Rel. Error & AF (MCNP) & AF (ICRP-23) & Rel. Diff. (\%) \\
+        \midrule
+        0.010 & 0.000005 & 0.0003 & 0.975416 & 0.975 & $+0.04$ \\
+        0.015 & 0.000008 & 0.0003 & 0.911154 & 0.902 & $+1.01$ \\
+        0.020 & 0.000009 & 0.0003 & 0.807412 & 0.806 & $+0.18$ \\
+        0.030 & 0.000009 & 0.0003 & 0.567295 & 0.540 & $+5.05$ \\
+        0.050 & 0.000008 & 0.0003 & 0.301924 & 0.276 & $+9.39$ \\
+        0.100 & 0.000010 & 0.0003 & 0.183814 & 0.166 & $+10.73$ \\
+        0.200 & 0.000019 & 0.0002 & 0.171749 & 0.160 & $+7.34$ \\
+        0.500 & 0.000046 & 0.0002 & 0.166557 & 0.161 & $+3.45$ \\
+        1.000 & 0.000084 & 0.0002 & 0.151732 & 0.147 & $+3.22$ \\
+        1.500 & 0.000115 & 0.0002 & 0.138184 & 0.136 & $+1.61$ \\
+        2.000 & 0.000142 & 0.0002 & 0.127544 & 0.125 & $+2.04$ \\
+        4.000 & 0.000228 & 0.0002 & 0.102400 & 0.102 & $+0.39$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\clearpage
+\subsection{Spleen Self-Absorption ($S = T$)}
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.8\linewidth]{../results/plot_af_spleen.png}
+    \caption{Absorbed fraction versus photon energy for the cuboid spleen self-absorption case ($S = T$, $180\,\mathrm{g}$).}
+    \label{fig:af_spleen}
+\end{figure}
+
+\begin{table}[!ht]
+    \centering
+    \caption{MCNP6.3 \texttt{f16:p} tallies, calculated absorbed fractions (AF), and ICRP Publication~23 Table~G-4 reference values for the spleen ($S = T$, $m_{\mathrm{T}} = 180\,\mathrm{g}$).}
+    \label{tab:af_spleen}
+    \begin{tabular}{r r r r r r}
+        \toprule
+        Energy (MeV) & $T_{\mathrm{F16}}$ (MeV/g) & Rel. Error & AF (MCNP) & AF (ICRP-23) & Rel. Diff. (\%) \\
+        \midrule
+        0.010 & 0.000051 & 0.0003 & 0.920507 & 0.947 & $-2.80$ \\
+        0.015 & 0.000066 & 0.0003 & 0.789839 & 0.811 & $-2.61$ \\
+        0.020 & 0.000068 & 0.0003 & 0.608829 & 0.625 & $-2.59$ \\
+        0.030 & 0.000054 & 0.0003 & 0.322715 & 0.324 & $-0.40$ \\
+        0.050 & 0.000036 & 0.0003 & 0.128220 & 0.126 & $+1.76$ \\
+        0.100 & 0.000040 & 0.0003 & 0.072849 & 0.0733 & $-0.62$ \\
+        0.200 & 0.000082 & 0.0002 & 0.073466 & 0.0752 & $-2.31$ \\
+        0.500 & 0.000209 & 0.0002 & 0.075245 & 0.0781 & $-3.66$ \\
+        1.000 & 0.000386 & 0.0002 & 0.069465 & 0.0713 & $-2.57$ \\
+        1.500 & 0.000527 & 0.0002 & 0.063293 & 0.0656 & $-3.52$ \\
+        2.000 & 0.000648 & 0.0002 & 0.058341 & 0.0618 & $-5.60$ \\
+        4.000 & 0.001035 & 0.0002 & 0.046583 & 0.0475 & $-1.93$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\clearpage
+\subsection{Thyroid Self-Absorption ($S = T$)}
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.8\linewidth]{../results/plot_af_thyroid.png}
+    \caption{Absorbed fraction versus photon energy for the cuboid thyroid self-absorption case ($S = T$, $18\,\mathrm{g}$).}
+    \label{fig:af_thyroid}
+\end{figure}
+
+\begin{table}[!ht]
+    \centering
+    \caption{MCNP6.3 \texttt{f16:p} tallies, calculated absorbed fractions (AF), and ICRP Publication~23 Table~G-4 reference values for the thyroid ($S = T$, $m_{\mathrm{T}} = 18\,\mathrm{g}$).}
+    \label{tab:af_thyroid}
+    \begin{tabular}{r r r r r r}
+        \toprule
+        Energy (MeV) & $T_{\mathrm{F16}}$ (MeV/g) & Rel. Error & AF (MCNP) & AF (ICRP-23) & Rel. Diff. (\%) \\
+        \midrule
+        0.010 & 0.000448 & 0.0003 & 0.806477 & 0.841 & $-4.10$ \\
+        0.015 & 0.000495 & 0.0003 & 0.594233 & 0.574 & $+3.52$ \\
+        0.020 & 0.000425 & 0.0003 & 0.382625 & 0.355 & $+7.78$ \\
+        0.030 & 0.000264 & 0.0003 & 0.158443 & 0.145 & $+9.27$ \\
+        0.050 & 0.000145 & 0.0003 & 0.052089 & 0.0474 & $+9.89$ \\
+        0.100 & 0.000165 & 0.0003 & 0.029712 & 0.0282 & $+5.36$ \\
+        0.200 & 0.000355 & 0.0002 & 0.031989 & 0.0325 & $-1.57$ \\
+        0.500 & 0.000946 & 0.0002 & 0.034047 & 0.0304 & $+12.00$ \\
+        1.000 & 0.001763 & 0.0002 & 0.031733 & 0.0302 & $+5.08$ \\
+        1.500 & 0.002412 & 0.0002 & 0.028945 & 0.0284 & $+1.92$ \\
+        2.000 & 0.002963 & 0.0002 & 0.026670 & 0.0257 & $+3.77$ \\
+        4.000 & 0.004722 & 0.0002 & 0.021248 & 0.0206 & $+3.15$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+
+\clearpage
+\subsection{Spleen to Liver Cross-Absorption ($S \neq T$)}
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.8\linewidth]{../results/plot_af_spleen_to_liver.png}
+    \caption{Absorbed fraction versus photon energy for the spleen-to-liver cross-absorption case ($S \neq T$, target liver mass $1800\,\mathrm{g}$).}
+    \label{fig:af_spleen_to_liver}
+\end{figure}
+
+\begin{table}[!ht]
+    \centering
+    \caption{MCNP6.3 \texttt{f16:p} tallies, calculated absorbed fractions (AF), and ICRP Publication~23 Table~G-4 reference values for spleen-to-liver transfer ($S \neq T$, $m_{\mathrm{T}} = 1800\,\mathrm{g}$).}
+    \label{tab:af_spleen_to_liver}
+    \begin{tabular}{r r r r r r}
+        \toprule
+        Energy (MeV) & $T_{\mathrm{F16}}$ (MeV/g) & Rel. Error & AF (MCNP) & AF (ICRP-23) & Rel. Diff. (\%) \\
+        \midrule
+        0.010 & 0.000000e+00 & 0.0000 & 0.000000 & $1.30\times 10^{-9}$ & $-100.00$ \\
+        0.015 & 0.000000e+00 & 0.0000 & 0.000000 & $1.95\times 10^{-9}$ & $-100.00$ \\
+        0.020 & 6.822760e-10 & 0.0511 & 0.000061 & $7.69\times 10^{-6}$ & $+698.50$ \\
+        0.030 & 3.945760e-08 & 0.0071 & 0.002367 & $1.08\times 10^{-3}$ & $+119.21$ \\
+        0.050 & 2.399540e-07 & 0.0027 & 0.008638 & $5.30\times 10^{-3}$ & $+62.99$ \\
+        0.100 & 5.749520e-07 & 0.0018 & 0.010349 & $6.84\times 10^{-3}$ & $+51.30$ \\
+        0.200 & 1.036550e-06 & 0.0016 & 0.009329 & $6.64\times 10^{-3}$ & $+40.50$ \\
+        0.500 & 2.340710e-06 & 0.0017 & 0.008427 & $6.68\times 10^{-3}$ & $+26.15$ \\
+        1.000 & 4.318370e-06 & 0.0018 & 0.007773 & $6.39\times 10^{-3}$ & $+21.64$ \\
+        1.500 & 6.086820e-06 & 0.0019 & 0.007304 & $6.24\times 10^{-3}$ & $+17.05$ \\
+        2.000 & 7.682240e-06 & 0.0019 & 0.006914 & $5.92\times 10^{-3}$ & $+16.79$ \\
+        4.000 & 1.309580e-05 & 0.0019 & 0.005893 & $5.10\times 10^{-3}$ & $+15.55$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The maximum energy deposition occurs at 0.1MeV.
+Photons at lower energy are more likely to be absorbed in the spleen and not reach the liver.
+Photons at higher energy are more likely to pass through the liver without depositing energy.
+There is a sweet-spot where the photons are energetic enough to reach the liver, but not so energetic that they pass through without depositing energy.
 
 \end{document}

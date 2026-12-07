@@ -1,0 +1,63 @@
+    Internal Dosimetry Problem Spleen to Liver (S != T) Cuboid Model
+c --- cells ---
+1     1 0.10099265    -1  2 -3 4 -5 6            imp:p=1    $ Spleen (source)
+2     1 0.10099265    -11 12 -13 14 -15 16       imp:p=1    $ Liver (target)
+3     2 0.09901241    -7 8 -9 (1:-2:3:-4:5:-6) (11:-12:13:-14:15:-16) imp:p=1
+4     0               (7:-8:9)                   imp:p=0
+
+c --- surfaces ---
+c spleen cuboid: x in [6.0, 9.0], y in [-3.0, 3.0], z in [-15.0, -5.0]
+1     px  9.0
+2     px  6.0
+3     py  3.0
+4     py -3.0
+5     pz -5.0
+6     pz -15.0
+c phantom cylinder
+7     cz  17.0
+8     pz -38.5
+9     pz  38.5
+c liver cuboid: x in [-4.0, 4.0], y in [-5.5, 5.5], z in [0.0, 20.0]
+11    px  4.0
+12    px -4.0
+13    py  5.5
+14    py -5.5
+15    pz  20.0
+16    pz  0.0
+
+c --- source and tallies ---
+mode  p
+nps   1.0e+07
+sdef  erg=1.500  x=d1  y=d2  z=d3  cel=1  par=2
+si1  h  6.0  9.0
+sp1  d  0.0  1.0
+si2  h -3.0  3.0
+sp2  d  0.0  1.0
+si3  h -15.0 -5.0
+sp3  d  0.0  1.0
+f16:p 2    $ Photon Energy Deposition Tally in Liver (MeV/g)
+c --- materials ---
+m1      1001  6.36683E-02     $ Organ Tissue (1.02 g/cc)
+        6012  1.18808E-02
+        7014  1.09107E-03
+        8016  2.41959E-02
+       11023  3.01915E-05
+       12000  3.28540E-06
+       15031  2.63754E-05
+       16032  3.81268E-05
+       17000  2.32163E-05
+       19000  3.12634E-05
+       20000  3.52485E-06
+       26000  5.49935E-07
+m2      1001  6.24199E-02     $ Soft Tissue (1.0 g/cc)
+        6012  1.16478E-02
+        7014  1.06968E-03
+        8016  2.37215E-02
+       11023  2.95995E-05
+       12000  3.22098E-06
+       15031  2.58582E-05
+       16032  3.73792E-05
+       17000  2.27611E-05
+       19000  3.06504E-05
+       20000  3.45574E-06
+       26000  5.39152E-07
