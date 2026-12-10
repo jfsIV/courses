@@ -1,51 +1,67 @@
-      Base Case -- no variance reduction
+    Base Case -- no variance reduction
+c === Cells ===
+1  8 -1.91       -1 2    imp:p=1   $ source wall
+2  7 -8.00       -2      imp:p=1   $ source chamber
+3  1 -0.00129    -3 2    imp:p=1   $ well
+4  4 -2.35       -4 3    imp:p=1   $ concrete
+5  5 -11.35      -5 6    imp:p=1   $ lead
+6  6 -1.19       -6      imp:p=1   $ lucite
+7  2 -2.70       -7 8    imp:p=1   $ detector wall
+8  3 -0.00125    -8      imp:p=1   $ detector chamber
+9  1 -0.00129    4 5 -9  imp:p=1   $ air above
+10 0             4 9     imp:p=0   $ graveyard
 
 c === Surfaces ===
-c source surfaces
-1       rcc     0 0 -0.81  0 0 1.62  0.53
-2       rcc     0 0 -1.01  0 0 2.02  0.73
-c well surfaces
-10      rcc     0 0 -100.0  0 0 508.0  20.32
-c concrete block surfaces
-12      rpp     -121.92 121.92 -121.92 121.92 -100.0 408.0
-c lucite and lead plate surfaces
-20      rpp     -30.48 30.48 -30.48 30.48 251.8321 253.7371
-21      rcc     0 0 253.1021  0 0 0.635  20.32
-c detector surfaces
-30      rcc     -6.8199 0 257.21675  13.6398 0 0  4.445
-31      rcc     -6.6548 0 257.21675  13.3096 0 0  4.2799
+c source wall then chamber
+1  rcc  0 0 -0.81  0 0 1.62  0.53
+2  rcc  0 0 -1.01  0 0 2.02  0.73
+c well
+3  rcc  0 0 -257.76825  0 0 508.0  20.32
+c concrete
+4  rpp  -121.92 121.92  -121.92 121.92  -257.76825 250.23175
+c lucite
+5  rpp  -30.48 30.48  -30.48 30.48  250.23175 252.13675
+c lead
+6  rcc  0 0 252.13675  0 0 0.635  20.32
+c detector wall then chamber
+7  rcc  -6.8199 0 257.21675  13.6398 0 0  4.445
+8  rcc  -6.6548 0 257.21675  13.3096 0 0  4.2799
+c air above concrete
+9  rpp  -121.92 121.92  -121.92 121.92  251.8321 262
 
-
-c ! I pasted the picture of the materials slide into AI to generate these
-c ======================================================================
-c Material Cards (m1 - m8) transcribed from CP06 assignment
-c Values represent atom fractions / atom densities (at/b-cm)
-c ======================================================================
-m1       7014    0.0000425        $ Air
-8016    0.0000113
-m2      28000    0.00027699       $ 6061 Al
-12000    0.000836114
-26000    0.000101916
-14000    0.000868516
-13027    0.057800173
-m3       7014    0.000053774      $ N2 1 atm.
-m4      26000    0.0003474        $ Concrete
-1001    0.013846
-8016    0.0457783
-20000    0.0015231
-14000    0.0166646
-19000    0.0004615
-13027    0.0017436
-6012    0.0001154
-12000    0.000114
-m5      82000    0.032965307      $ Lead
-m6       6012    0.03611          $ Plexi-glass (Lucite)
-1001    0.05777
-8016    0.01444
-m7      26000    0.06036          $ 304 Stainless Steel source capsule
-6012    0.00031691
-24000    0.016471
-25055    0.0017321
-28000    0.0064834
-14000    0.001694
-m8      56138    0.008332386      $ Cs-137 Material (simulated as Ba-138)
+c === Data Block ===
+mode  p
+phys:p 0.6617 0 0 0 1
+sdef  pos=0 0 0  erg=0.6617  par=p
+*f8:p  8
+c stop  f8:0.05
+nps 1e5
+c --- materials ---
+m1    7014    0.0000425        $ Air
+      8016    0.0000113
+m2   28000    0.00027699       $ 6061 Al
+     12000    0.000836114
+     26000    0.000101916
+     14000    0.000868516
+     13027    0.057800173
+m3    7014    0.000053774      $ N2 1 atm.
+m4   26000    0.0003474        $ Concrete
+      1001    0.013846
+      8016    0.0457783
+     20000    0.0015231
+     14000    0.0166646
+     19000    0.0004615
+     13027    0.0017436
+      6012    0.0001154
+     12000    0.000114
+m5   82000    0.032965307      $ Lead
+m6    6012    0.03611          $ Plexi-glass (Lucite)
+      1001    0.05777
+      8016    0.01444
+m7   26000    0.06036          $ 304 Stainless Steel source capsule
+      6012    0.00031691
+     24000    0.016471
+     25055    0.0017321
+     28000    0.0064834
+     14000    0.001694
+m8   56138    0.008332386      $ Cs-137 Material (simulated as Ba-138)
