@@ -1,0 +1,40 @@
+\documentclass{article}
+
+\usepackage{mypreamble}
+\usepackage{ncsutitle}
+
+\begin{document}
+
+\makencsutitle[
+    coursecode = {NE 570},
+    coursename = {MC for Radiation Transport},
+    assignment = {Computer Project 5},
+    professor = {Dr. John F. Zino},
+    date = {December 9, 2026},
+]
+
+
+\clearpage
+\section{Introduction}
+Criticality benchmark experiments provide essential reference data for validating Monte Carlo transport codes, cross-section libraries, and lattice modeling techniques.
+In water-moderated low-enriched uranium assemblies, changing the arrangement or number of fuel rods alters local neutron moderation, capture, and leakage, shifting the effective water-to-fuel ($\text{W/F}$) ratio across configurations.
+
+Rather than varying fuel enrichment or lattice pitch between runs, subcritical-approach experiments can vary water height in a tank until the system reaches criticality ($k_{\text{eff}} \approx 1.000$).
+The International Handbook of Evaluated Criticality Safety Benchmark Experiments evaluates seventeen such incomplete-array water-height experiments in \code{LEU-COMP-THERM-039}, performed at Valduc, France, using $4.738\text{ wt.}\%$ ${}^{235}\text{U}$-enriched $\text{UO}_2$ rods clad in AGS aluminum alloy on a $1.26\,\text{cm}$ square pitch.
+
+This assignment models all seventeen \code{LEU-COMP-THERM-039} benchmark configurations in MCNP starting from the provided Case~1 input deck (\code{Val.DAT}).
+Each configuration updates the lattice hole assignments and critical water height to match the experimental array layout and measured water level.
+Simulation results are evaluated for source and eigenvalue convergence using \code{kcode} with \code{SRCTP} source reuse, and compared against the benchmark value ($1.0000 \pm 0.0014$) as well as KENO 27-group (ENDF/B-IV) and 238-group (ENDF/B-V) reference calculations.
+
+
+\section{MCNP Model}
+This project models seventeen incomplete-array critical water-height experiments in MCNP.
+We are provided with a starting input file for Case~1, input deck: (\code{Val.DAT}).
+Each case updates the lattice hole assignments across $22\times 22$ (or $21\times 21$) arrays and adjusts the critical water height to match the benchmark configuration.
+Criticality calculations are run using \code{KCODE} with source reuse from \code{SRCTP} after the initial run.
+The resulting $k_{\text{eff}}$ values and convergence behavior are compared against the benchmark and reference KENO calculations.
+
+
+\clearpage
+
+\end{document}
