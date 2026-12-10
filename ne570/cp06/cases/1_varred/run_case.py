@@ -3,7 +3,7 @@ import subprocess
 
 input_file = "input.in"
 mcnp_env_path = Path("/home/jfs/.config/mcnp/mcnp631.bash")
-cores = "14"
+cores = "15"
 
 
 def get_sourced_env(script_path):

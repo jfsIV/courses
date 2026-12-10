@@ -2,40 +2,45 @@
 c === Cells ===
 1  8 -1.91       -1 2    imp:p=1   $ source wall
 2  7 -8.00       -2      imp:p=1   $ source chamber
-3  1 -0.00129    -3 2    imp:p=1   $ well
+3  1 -0.00129    -3 1    imp:p=1   $ well
 4  4 -2.35       -4 3    imp:p=1   $ concrete
-5  5 -11.35      -5 6    imp:p=1   $ lead
-6  6 -1.19       -6      imp:p=1   $ lucite
+5  5 -11.35      -6      imp:p=1   $ lead
+6  6 -1.19       -5 6    imp:p=1   $ lucite
 7  2 -2.70       -7 8    imp:p=1   $ detector wall
 8  3 -0.00125    -8      imp:p=1   $ detector chamber
-9  1 -0.00129    4 5 -9  imp:p=1   $ air above
-10 0             4 9     imp:p=0   $ graveyard
+9  1 -0.00129    5 7 -9  imp:p=1   $ air above
+99 0             99      imp:p=0   $ graveyard
 
 c === Surfaces ===
 c source wall then chamber
-1  rcc  0 0 -0.81  0 0 1.62  0.53
-2  rcc  0 0 -1.01  0 0 2.02  0.73
+1  rcc  0 0 -1.01  0 0 2.02  0.73
+2  rcc  0 0 -0.81  0 0 1.62  0.53
 c well
-3  rcc  0 0 -257.76825  0 0 508.0  20.32
+3  rcc  0 0 -257.13325  0 0 508.0  20.32
 c concrete
-4  rpp  -121.92 121.92  -121.92 121.92  -257.76825 250.23175
+4  rpp  -121.92 121.92  -121.92 121.92  -257.13325 250.86675
 c lucite
-5  rpp  -30.48 30.48  -30.48 30.48  250.23175 252.13675
+5  rpp  -30.48 30.48  -30.48 30.48  250.86675 252.77175
 c lead
 6  rcc  0 0 252.13675  0 0 0.635  20.32
 c detector wall then chamber
 7  rcc  -6.8199 0 257.21675  13.6398 0 0  4.445
 8  rcc  -6.6548 0 257.21675  13.3096 0 0  4.2799
 c air above concrete
-9  rpp  -121.92 121.92  -121.92 121.92  251.8321 262
+9  rpp  -121.92 121.92  -121.92 121.92  250.86675 262
+c bounding box
+99 rpp  -121.92 121.92  -121.92 121.92  -257.13325 262
 
 c === Data Block ===
 mode  p
 phys:p 0.6617 0 0 0 1
-sdef  pos=0 0 0  erg=0.6617  par=p
+sdef  pos=0 0 0  erg=0.6617  par=p  vec=0 0 1  dir=d1
+si1   -1.0   0.0   0.707   0.9967   0.99985   1.0
+sp1    0.0   0.15  0.15    0.25     0.25      0.20
+sb1    0.0   0.05  0.10    0.20     0.30      0.25
 *f8:p  8
-c stop  f8:0.05
-nps 1e5
+stop  f8:0.02
+prdmp 1000000 1000000 0 1
 c --- materials ---
 m1    7014    0.0000425        $ Air
       8016    0.0000113
