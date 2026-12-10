@@ -1,0 +1,115 @@
+\documentclass{article}
+
+\usepackage{mypreamble}
+\usepackage{ncsutitle}
+
+\begin{document}
+
+\makencsutitle[
+    coursecode = {NE 570},
+    coursename = {MC for Radiation Transport},
+    assignment = {Computer Project 6},
+    professor = {Dr. John F. Zino},
+    date = {December 10, 2026},
+]
+
+
+\section{Introduction}
+
+Deep-penetration radiation streaming problems present a classic challenge in Monte Carlo radiation transport.
+When a small detector is separated from a shielded radiation source by a long streaming path and attenuating barriers, only a tiny fraction of emitted source particles reach the active detector volume.
+Analog Monte Carlo simulations of such geometries suffer from poor tally convergence and high statistical uncertainty, making variance reduction techniques essential for obtaining reliable results within practical computation times.
+
+This project models an experimental calibration benchmark performed in July 1994 at the Savannah River Laboratory (SRL) Building 736-A calibration laboratory to evaluate the exposure rate response of criticality accident detectors.
+In the experiment, a closed nitrogen-filled ($\mathrm{N_2}$) ionization chamber was positioned above a deep concrete calibration well containing a $46.65\ \mathrm{Ci}$ $^{137}\mathrm{Cs}$ source, with a lead-embedded Lucite (Lexan) plate placed between the well opening and the detector.
+At the $1\ \mathrm{R/hr}$ calibration point, the ionization chamber produced a measured current of $70 \pm 2\ \mathrm{pA}$.
+
+The objective of this study is to simulate the ionization chamber response at the $1\ \mathrm{R/hr}$ calibration point using MCNP and compare the calculated detector current against the experimental measurement.
+The simulation uses photon-only transport (\texttt{mode p}) with detailed physics and the Thick Target Bremsstrahlung (TTB) approximation, recording energy deposition in the $\mathrm{N_2}$ gas via a \texttt{*F8:P} tally.
+Because of the large source-to-detector distance and attenuation through the source capsule, lead insert, and detector wall, variance reduction methods are applied to achieve a tally relative error of $\le 2\%$ ($1\sigma$).
+
+\section{Methodology}
+
+\subsection{MCNP Model}
+
+The computational model reproduces the SRL Building 736-A calibration well geometry and detector assembly.
+The facility floor and well structure are modeled as a $96'' \times 96'' \times 200''$ concrete block (\texttt{m4}) with a centered, air-filled (\texttt{m1}) cylindrical calibration well $16''$ in diameter.
+Resting over the well is a $24'' \times 24'' \times 0.75''$ Lucite/Lexan plate (\texttt{m6}) with a circular lead plate (\texttt{m5}) of $16''$ diameter and $0.25''$ thickness centered over the well and embedded in the top of the Lucite plate.
+
+The $\mathrm{N_2}$ ionization chamber rests directly on top of the Lexan/Lucite plate.
+The chamber is modeled as a cylindrical 6061 aluminum shell (\texttt{m2}) with an outer radius of $4.445\ \mathrm{cm}$, a wall thickness of $0.1651\ \mathrm{cm}$, and a length of $13.6398\ \mathrm{cm}$, filled with $\mathrm{N_2}$ gas at $1\ \mathrm{atm}$ and STP (\texttt{m3}).
+The distance from the $^{137}\mathrm{Cs}$ source to the centerline of the detector is $257.21675\ \mathrm{cm}$.
+
+The $46.65\ \mathrm{Ci}$ $^{137}\mathrm{Cs}$ source is housed inside a cylindrical 304 stainless steel capsule (\texttt{m7}) with a $0.2\ \mathrm{cm}$ wall thickness, outer diameter of $1.46\ \mathrm{cm}$ ($\mathrm{ID} = 1.06\ \mathrm{cm}$), and outer length of $2.02\ \mathrm{cm}$ (inner length $= 1.62\ \mathrm{cm}$).
+The interior source material is modeled as $^{138}\mathrm{Ba}$ (\texttt{m8}).
+Rather than sampling a volumetric distribution, the photon emission is modeled as a monoenergetic point source at $E = 0.6617\ \mathrm{MeV}$.
+
+All runs use photon-only transport (\texttt{mode p}) to avoid spending CPU time tracking individual electron histories across the problem geometry, while employing detailed photon physics with the Thick Target Bremsstrahlung (TTB) approximation.
+Energy deposition in the ionization chamber gas (\texttt{m3}) is scored using a \texttt{*F8:P} tally averaged over the detector volume, yielding results in $\mathrm{MeV}$ per source photon.
+Material compositions are defined using the provided isotopic atom densities, with total atom densities ($\mathrm{at/b\text{-}cm}$) specified on the cell cards.
+Table~\ref{tab:model_summary} summarizes the model components, materials, and dimensions.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Summary of MCNP model geometry, materials, and total atom densities.}
+    \label{tab:model_summary}
+    \begin{tabular}{lllll}
+        \toprule
+        Component & Material & Description & Total Atom Density ($\mathrm{at/b\text{-}cm}$) & Key Dimensions / Notes \\
+        \midrule
+        Calibration Well \& Room & \texttt{m1} & Air & $5.380 \times 10^{-5}$ & $16''$ dia. well centered in concrete block \\
+        Concrete Block & \texttt{m4} & Concrete & $8.059 \times 10^{-2}$ & $96'' \times 96'' \times 200''$ \\
+        Support Plate & \texttt{m6} & Lucite / Lexan & $1.083 \times 10^{-1}$ & $24'' \times 24'' \times 0.75''$ \\
+        Attenuator Insert & \texttt{m5} & Lead & $3.297 \times 10^{-2}$ & $16''$ dia. $\times 0.25''$ thick; embedded in top of \texttt{m6} \\
+        Detector Wall & \texttt{m2} & 6061 Aluminum & $5.988 \times 10^{-2}$ & $R_{\mathrm{out}} = 4.445\ \mathrm{cm}$, $t = 0.1651\ \mathrm{cm}$, $L = 13.6398\ \mathrm{cm}$ \\
+        Detector Fill Gas & \texttt{m3} & $\mathrm{N_2}$ ($1\ \mathrm{atm}$, STP) & $5.377 \times 10^{-5}$ & Active tally volume (\texttt{*F8:P}); resting on \texttt{m6} \\
+        Source Capsule & \texttt{m7} & 304 Stainless Steel & $8.706 \times 10^{-2}$ & $\mathrm{OD} = 1.46\ \mathrm{cm}$, $\mathrm{ID} = 1.06\ \mathrm{cm}$, $L_{\mathrm{out}} = 2.02\ \mathrm{cm}$, $L_{\mathrm{in}} = 1.62\ \mathrm{cm}$ \\
+        Source Material & \texttt{m8} & $^{137}\mathrm{Cs}$ (as $^{138}\mathrm{Ba}$) & $8.332 \times 10^{-3}$ & Point source ($E = 0.6617\ \mathrm{MeV}$), $257.21675\ \mathrm{cm}$ to detector centerline \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{Detector Response Calculation}
+
+To compare the MCNP \texttt{*F8:P} tally against the measured ionization chamber current ($70 \pm 2\ \mathrm{pA}$), the per-photon energy deposition must be scaled by the total photon emission rate of the $^{137}\mathrm{Cs}$ source and converted to electrical current.
+
+In $^{137}\mathrm{Cs}$ decay, $93\%$ of disintegrations proceed via $\beta^-$ decay to the metastable $^{137\mathrm{m}}\mathrm{Ba}$ state (with the remaining $7\%$ decaying directly to $^{137}\mathrm{Ba}$), and $85\%$ of $^{137\mathrm{m}}\mathrm{Ba}$ transitions emit a $0.662\ \mathrm{MeV}$ gamma ray (with $15\%$ undergoing internal conversion).
+For a $46.65\ \mathrm{Ci}$ source, the total photon emission rate $S_\gamma$ is:
+\begin{equation}
+    S_\gamma = (46.65\ \mathrm{Ci}) \left(3.7 \times 10^{10}\ \frac{\mathrm{dis/s}}{\mathrm{Ci}}\right) \left(0.93\ \frac{\beta}{\mathrm{dis}}\right) \left(0.85\ \frac{\gamma}{\beta}\right) = 1.364 \times 10^{12}\ \gamma/\mathrm{s}
+    \label{eq:source_rate}
+\end{equation}
+
+Using the mean energy required to create an ion pair in $\mathrm{N_2}$ gas ($W = 34.8\ \mathrm{eV/ip}$) and the elementary charge ($e = 1.6 \times 10^{-19}\ \mathrm{C}$), the simulated detector current $I$ in picoamperes ($\mathrm{pA}$) is calculated from the MCNP \texttt{*F8:P} tally ($T_{*F8}$, in $\mathrm{MeV}/\gamma$) as:
+\begin{equation}
+    I\ (\mathrm{pA}) = T_{*F8} \left(\frac{10^6\ \mathrm{eV}}{1\ \mathrm{MeV}}\right) \left(\frac{1\ \mathrm{ip}}{34.8\ \mathrm{eV}}\right) S_\gamma \left(1.6 \times 10^{-19}\ \frac{\mathrm{C}}{e^-}\right) \left(\frac{1\ \mathrm{A}}{1\ \mathrm{C/s}}\right) \left(\frac{10^{12}\ \mathrm{pA}}{1\ \mathrm{A}}\right)
+    \label{eq:current}
+\end{equation}
+
+\subsection{Variance Reduction}
+
+% Placeholder -- To be completed after MCNP simulations
+Because photons emitted isotropically from the bottom of the calibration well have a very small solid angle subtending the ionization chamber and undergo significant attenuation through the steel capsule, lead plate, and aluminum detector wall, analog transport is inefficient for reaching the $2\%$ ($1\sigma$) relative error target.
+Candidate variance reduction strategies to be evaluated include source direction biasing, cell importance biasing (\texttt{IMP:P}), particle splitting and Russian roulette (weight cutoffs), and weight windows (\texttt{WWN}/\texttt{WWG}).
+Table~\ref{tab:vr_trials} provides a working log to record the variance reduction trials and tally convergence performance.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Summary of variance reduction trials and tally convergence performance.}
+    \label{tab:vr_trials}
+    \begin{tabular}{llllllll}
+        \toprule
+        Case ID & Variance Reduction Method(s) & NPS & \texttt{*F8:P} ($\mathrm{MeV}/\gamma$) & Rel. Error ($1\sigma$) & FOM & Current ($\mathrm{pA}$) & Notes \\
+        \midrule
+        VR-0 & Analog baseline (\texttt{IMP:P=1}) & & & & & & \\
+        VR-1 & Source direction biasing (\texttt{VEC}/\texttt{DIR} + \texttt{SB}) & & & & & & \\
+        VR-2 & Cell importance biasing (\texttt{IMP:P}) & & & & & & \\
+        VR-3 & Direction biasing + cell importances & & & & & & \\
+        VR-4 & Weight windows (\texttt{WWG} from VR-3) & & & & & & \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+
+
+\end{document}
