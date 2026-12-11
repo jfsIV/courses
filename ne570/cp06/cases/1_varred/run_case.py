@@ -4,6 +4,7 @@ import subprocess
 input_file = "input.in"
 mcnp_env_path = Path("/home/jfs/.config/mcnp/mcnp631.bash")
 cores = "15"
+wwin_file = "wwin"
 
 
 def get_sourced_env(script_path):
@@ -28,7 +29,8 @@ def run_simulation():
     run_env = get_sourced_env(mcnp_env_path)
     run_env["OMP_NUM_THREADS"] = cores
 
-    cmd = ["nice", "-n", "15", "mcnp6", f"i={input_file}", "tasks", cores]
+    #cmd = ["nice", "-n", "15", "mcnp6", f"i={input_file}", "tasks", cores]
+    cmd = ["nice", "-n", "15", "mcnp6", f"i={input_file}", f"wwinp={wwin_file}", "tasks", cores]
     subprocess.run(cmd, env=run_env, check=True)
 
 
